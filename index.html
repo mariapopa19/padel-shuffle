@@ -1,775 +1,2595 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="ro">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Padel Shuffle</title>
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="icon" type="image/png" href="/icons/icon-192.png">
-<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<meta name="theme-color" content="#ffffff">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Padel Shuffle">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-/* VOICE: court-side helper, plain and quick to read in daylight, thumb-sized targets
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Padel Shuffle</title>
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="icon" type="image/png" href="/icons/icon-192.png" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Padel Shuffle" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      /* VOICE: court-side helper, plain and quick to read in daylight, thumb-sized targets
    IDEA: the electronic scoreboard hanging on a padel club's glass wall
    PICTURE: the live two-team scoreboard itself, a yellow ball marking who serves
    COLOUR and TYPE: court blue vs clay orange teams, optic-yellow ball accent on white; Barlow Condensed digits, Barlow text
    LAYOUT: one phone column, scoreboard first, tab bar at the bottom */
-:root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0f1215);--sf:light-dark(#f2f4f7,#191d23);--sf2:light-dark(#e3e7ed,#262c35);
---ink:light-dark(#12161d,#eef1f5);--mut:light-dark(#566070,#9ba5b3);--ln:light-dark(#d5dae2,#2f3742);
---a:#1d63d8;--b:#c4481f;--ball:#d6ec2f;--bad:#c8371e;--gl:light-dark(#bfe3f5,#4c7a90)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-:root[data-app-theme=light]{color-scheme:light}:root[data-app-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
-button,select,input,textarea{font:inherit;color:inherit}
-.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px max(4vw,14px);background:var(--bg);border-bottom:1px solid var(--ln)}
-.brand{display:flex;align-items:center;gap:8px;font:700 24px/1 'Barlow Condensed',sans-serif;margin:0;white-space:nowrap}
-.hctl{display:flex;gap:6px;align-items:center}
-.tb{width:44px;height:44px;border:0;border-radius:12px;background:var(--sf2);cursor:pointer;display:grid;place-items:center;flex:none}
-.tb svg{width:22px;height:22px}.tb:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.clk{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:14px;color:var(--mut);margin:-4px 0 10px}
-.clk .lk{min-height:40px;color:var(--ink)}
-.sch.done>div{opacity:.75}
-.sch.live,.sch.pending{background:var(--sf);border-radius:12px;padding-inline:8px;border-bottom-color:transparent}
-.now{display:inline-block;font-size:12px;font-weight:700;background:var(--ball);color:#12161d;border-radius:99px;padding:1px 9px;margin-right:6px;vertical-align:2px}
-.vs{color:var(--mut);margin:0 5px;font-size:14px}
-.div{list-style:none;font-size:13px;font-weight:600;color:var(--mut);padding:10px 4px;border-bottom:2px dashed var(--ln);text-align:center}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.pc{border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;border:2px solid transparent}
-.pc small{font-size:13px;margin-left:6px;opacity:.75}
-.cp-d{background:var(--ink);color:var(--bg)}.cp-p{border-color:var(--ink)}.cp-n{border:2px dashed var(--ln);color:var(--mut)}
-.leg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mut);margin:0}
-.leg i{display:inline-block;width:14px;height:14px;border-radius:99px;vertical-align:-2px;margin-right:5px}
-.brand svg{width:24px;height:24px}
-main{max-width:640px;margin:0 auto;padding:14px max(4vw,14px) calc(100px + env(safe-area-inset-bottom))}
-.tabs{position:fixed;left:0;right:0;bottom:0;z-index:5;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--bg);border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom)}
-.tabs button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 4px 10px;font:600 13px/1.2 Barlow,sans-serif;color:var(--mut);text-align:center}
-.tabs button[aria-current=page]{color:var(--ink)}.tabs button[aria-current=page] svg{color:var(--a)}
-.tabs svg{width:24px;height:24px}
-.tabs button:focus-visible{outline:3px solid var(--a);outline-offset:-3px}
-.seg{display:inline-flex;background:var(--sf2);border-radius:12px;padding:3px;gap:2px}
-.seg button{border:0;background:transparent;min-width:44px;min-height:42px;padding:0 12px;border-radius:9px;font-weight:600;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--bg);box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.info{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.info div{background:var(--sf);border-radius:12px;padding:8px 10px}
-.lab{display:block;font-size:13px;color:var(--mut);line-height:1.2}
-.info b{font:700 23px/1.15 'Barlow Condensed',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.over{color:var(--bad)}
-@media(max-width:440px){.info{gap:4px}.info div{padding:6px 7px}.info b{font-size:20px}}
-.mh{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin:4px 0 8px;flex-wrap:wrap}
-.mh h1{font:700 32px/1.05 'Barlow Condensed',sans-serif;margin:0}
-.mh span{font-size:14px;color:var(--mut)}
-.board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.side{position:relative;border-radius:18px;color:#fff;min-height:clamp(220px,37vh,350px)}
-.side.a{background:var(--a)}.side.b{background:var(--b)}
-.tap{all:unset;box-sizing:border-box;cursor:pointer;position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:14px 8px 66px;text-align:center;border-radius:18px}
-.tap:active{background:rgba(255,255,255,.12)}.tap[aria-disabled=true]{cursor:default}.tap[aria-disabled=true]:active{background:none}
-.tap:focus-visible{outline:4px solid var(--ball);outline-offset:-6px}
-.nms{display:flex;flex-direction:column;gap:2px;font:600 18px/1.2 Barlow,sans-serif}
-.nm{display:inline-flex;align-items:center;justify-content:center;gap:6px;overflow-wrap:anywhere}
-.sc{font:700 clamp(92px,27vw,150px)/.9 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.tag{font-size:13px;font-weight:600;background:rgba(255,255,255,.22);padding:3px 10px;border-radius:99px}
-.minus{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);min-width:72px;height:44px;border-radius:22px;border:0;background:rgba(0,0,0,.28);color:#fff;font:600 19px/1 Barlow,sans-serif;cursor:pointer}
-.minus:disabled{opacity:.35;cursor:default}
-.ball{width:17px;height:17px;flex:none}
-.strip{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;margin-top:8px}
-.strip>div{background:var(--sf);border-radius:12px;padding:8px 12px}
-.big{font:700 30px/1.1 'Barlow Condensed',sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}
-.big small,.srv small{font-size:.62em;color:var(--mut);font-weight:600}
-.srv{display:flex;align-items:center;gap:6px;font:700 23px/1.3 'Barlow Condensed',sans-serif;overflow-wrap:anywhere}
-.ctl{display:grid;gap:8px;margin-top:12px}
-.btns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.btn{min-height:52px;border:0;border-radius:14px;padding:4px 14px;font:600 18px/1.2 Barlow,sans-serif;cursor:pointer}
-.btn.pri{background:var(--ink);color:var(--bg)}.btn.sec{background:var(--sf2);color:var(--ink)}
-.btn.stop{background:var(--bad);color:#fff}.btn.go{background:var(--a);color:#fff}
-.btn.xl{min-height:64px;font-size:22px}
-.btn:disabled{opacity:.45;cursor:default}
-.btn:focus-visible,.seg button:focus-visible,.minus:focus-visible,.x:focus-visible,.lk:focus-visible,select:focus-visible,.in:focus-visible,.chk input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
-.pulse{animation:pl 1.3s ease-in-out infinite}
-@keyframes pl{50%{box-shadow:0 0 0 7px color-mix(in srgb,var(--bad) 30%,transparent)}}
-@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
-.done16{background:var(--ball);color:#12161d;border-radius:12px;padding:10px 14px;font-weight:600;margin:0}
-.confirm{background:var(--sf);border-radius:14px;padding:12px;display:grid;gap:10px}
-.confirm p{margin:0;font-weight:600}
-.sit{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0}
-.sit .lab{display:inline;margin-right:2px}
-.chip{background:var(--sf2);border-radius:99px;padding:4px 12px;font-weight:600;font-size:15px}
-.note{font-size:14px;color:var(--mut);margin:8px 0 0}
-.card{border:1px solid var(--ln);border-radius:16px;padding:14px;margin-bottom:12px}
-.card h2{font:700 25px/1.1 'Barlow Condensed',sans-serif;margin:0 0 10px;display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
-.card h2 small{font:600 15px Barlow,sans-serif;color:var(--mut)}
-.hrow{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
-.hrow h2{margin:0}
-.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0;border-top:1px solid var(--ln)}
-.row:first-of-type{border-top:0}
-.step{display:inline-flex;align-items:center;gap:6px}
-.step button{width:44px;height:44px;border-radius:12px;border:0;background:var(--sf2);font-size:22px;cursor:pointer}
-.step b{min-width:74px;text-align:center;white-space:nowrap}
-.chk{cursor:pointer}.chk input{width:26px;height:26px;accent-color:var(--a);margin:0}
-.pl{list-style:none;margin:0;padding:0;display:grid;gap:8px}
-.pr{display:grid;grid-template-columns:minmax(0,1.2fr) auto minmax(0,1fr) 44px;gap:6px;align-items:center}
-@media(max-width:540px){.pr{grid-template-columns:minmax(0,1fr) 50px 44px;grid-template-areas:"n g g" "c c x";padding-bottom:10px;border-bottom:1px solid var(--ln)}.pr .in{grid-area:n}.pr .g{grid-area:g}.pr select{grid-area:c}.pr .x{grid-area:x}}
-.in,select{min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);padding:0 10px;font-size:16px;width:100%}
-.x{width:44px;height:44px;border:0;border-radius:10px;background:var(--sf2);font-size:22px;cursor:pointer}
-.wide{width:100%;margin-top:10px}
-table.st{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-.st th,.st td{padding:9px 6px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}
-.st th{font-size:13px;color:var(--mut);font-weight:600}
-.st .l{text-align:left;white-space:normal;overflow-wrap:anywhere;width:100%}
-.st tbody tr:first-child td{font-weight:700}
-.hl{list-style:none;padding:0;margin:0}
-.hi{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}
-.hi:last-child{border-bottom:0}
-.no{font:700 18px 'Barlow Condensed',sans-serif;color:var(--mut)}
-.res{font:700 22px 'Barlow Condensed',sans-serif;white-space:nowrap;margin:0 4px}
-.du{display:block;font-size:13px;color:var(--mut)}
-.ta-a{color:var(--a);font-weight:600}.ta-b{color:var(--b);font-weight:600}
-.lk{border:0;background:var(--sf2);border-radius:10px;min-height:44px;padding:0 12px;font-weight:600;cursor:pointer}
-.ed{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.ed input{width:72px;min-height:44px;border:1px solid var(--ln);border-radius:10px;background:var(--bg);padding:0 8px;font-size:16px}
-.ta{width:100%;min-height:170px;margin-top:10px;border:1px solid var(--ln);border-radius:10px;padding:10px;font:14px/1.45 ui-monospace,Menlo,monospace;background:var(--sf)}
-.empty{text-align:center;padding:48px 16px}
-.links{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:8px}
-.links button{flex:none;border:0;background:var(--sf2);padding:0 14px;border-radius:99px;font-weight:600;font-size:15px;min-height:44px;cursor:pointer}
-.rule svg.fg{width:100%;height:auto;display:block;margin:2px 0 4px}
-.rule ul,.rule ol{padding-left:22px;margin:10px 0 0}.rule li{margin:6px 0}
-.rule a{color:var(--a)}
-.lbl{font:600 17px Barlow,sans-serif;fill:var(--ink)}.lw{fill:#fff}.ly{fill:#12161d}
-.gl{fill:var(--gl)}.ms{fill:var(--sf2);stroke:var(--mut);stroke-width:1;stroke-dasharray:2 3}
-.bar{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:3px;margin-top:6px}
-.c{height:30px;border-radius:4px;display:block}
-.s0{background:var(--a)}.s1{background:var(--b)}.s2{background:color-mix(in srgb,var(--a) 50%,var(--bg))}.s3{background:color-mix(in srgb,var(--b) 50%,var(--bg))}
-.legend{display:flex;flex-wrap:wrap;gap:6px 16px;margin-top:8px;font-size:15px}
-.lg{display:inline-flex;align-items:center;gap:6px}.lg .c{width:16px;height:16px}
-.toast{position:fixed;left:50%;bottom:calc(88px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:99px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center;z-index:9}
-.toast.on{opacity:1}
-.sh,.svn,.cl{display:none}
-.strip>div.fullp{background:var(--ball);color:#12161d}.strip>div.fullp .lab,.strip>div.fullp small{color:#12161d}
-.cl{grid-area:cl;justify-content:space-between;gap:4px 10px;flex-wrap:wrap;margin:0;font-size:15px;color:var(--mut)}
-.cl b{color:var(--ink);font:700 19px/1.2 'Barlow Condensed',sans-serif;font-variant-numeric:tabular-nums}
-.svn{font-size:13px;font-weight:600;opacity:.85}
-/* Phone landscape: navigation becomes a side rail; the match screen becomes team | controls | team */
-@media (orientation:landscape) and (max-height:540px){
-  body{padding-left:calc(76px + env(safe-area-inset-left))}
-  .tabs{top:0;right:auto;width:calc(76px + env(safe-area-inset-left));grid-template-columns:minmax(0,1fr);grid-template-rows:repeat(5,minmax(0,1fr));border-top:0;border-right:1px solid var(--ln);padding:0 0 0 env(safe-area-inset-left)}
-  .tabs button{justify-content:center;padding:4px 2px}
-  main{padding-bottom:24px}
-  .toast{bottom:16px;left:calc(50% + 38px)}
-  body[data-tab=match] .top{display:none}
-  body[data-tab=match] main{max-width:none;padding:8px 10px}
-  .mv{display:grid;grid-template-columns:minmax(0,1fr) minmax(200px,236px) minmax(0,1fr);grid-template-rows:auto auto auto auto minmax(0,1fr) auto;grid-template-areas:"a mh b" "a strip b" "a cl b" "a sit b" "a . b" "a ctl b";column-gap:10px;row-gap:6px;height:calc(100vh - 16px);height:calc(100dvh - 16px);min-height:270px}
-  .mv>.info,.mv>.clk,.mv>.note,.ctl .note{display:none}
-  .board{display:contents}
-  .side{min-height:0}.side.a{grid-area:a}.side.b{grid-area:b}
-  .tap{padding:10px 8px 60px;gap:4px}
-  .nms{font-size:17px}
-  .sc{font-size:clamp(60px,31vh,150px)}
-  .svn{display:inline}
-  .mh{grid-area:mh;margin:0}.mh h1{font-size:24px}
-  .strip{grid-area:strip;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:0}
-  .strip>div{padding:5px 10px}.strip>div:nth-child(3){display:none}
-  .big{font-size:26px}
-  .cl{display:flex}
-  .sit{grid-area:sit;margin:0;gap:4px}.sit .chip{font-size:14px;padding:2px 9px}
-  .ctl{grid-area:ctl;margin:0;gap:6px}
-  .done16{display:none}
-  .btn{font-size:16px;min-height:46px;padding:4px 10px}.btn.xl{min-height:56px;font-size:20px}
-  .lf{display:none}.sh{display:inline}
-  .confirm{padding:8px;gap:6px}.confirm p{font-size:15px}
-}
-</style>
-</head>
-<body>
-<header class="top">
-  <p class="brand"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="#d6ec2f" stroke="rgba(0,0,0,.35)"/><path d="M5 5.5c4.2 3 4.2 10 0 13M19 5.5c-4.2 3-4.2 10 0 13" fill="none" stroke="#fff" stroke-width="1.8"/></svg>Padel Shuffle</p>
-  <div class="hctl"><button class="tb" id="themeBtn" data-act="theme"></button><div class="seg" id="lang" role="group" aria-label="Language"></div></div>
-</header>
-<main id="view"></main>
-<nav class="tabs" id="tabs"></nav>
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
-<script>
-{
-const KEY='padelShuffle.v1';
-const uid=()=>Math.random().toString(36).slice(2,9);
-const SAMPLE=[['Ana','F'],['Mihai','M'],['Ioana','F'],['Radu','M'],['Elena','F'],['Andrei','M']];
-function fresh(){
-  const ps=SAMPLE.map(([n,g])=>({id:uid(),n,g,c:null}));
-  ps[0].c=ps[1].id;ps[1].c=ps[0].id;ps[2].c=ps[3].id;ps[3].c=ps[2].id;
-  return {v:1,lang:'ro',tab:'match',sort:'pts',sample:true,set:{court:60,target:16,serves:4,noMvW:false},players:ps,ses:{t0:null,ms:[]}};
-}
-let S=null;
-try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){S=null}
-if(!S||S.v!==1||!Array.isArray(S.players))S=fresh();
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const ui={confirmStop:false,confirmNew:false,edit:null,copyText:null};
+      :root {
+        color-scheme: light dark;
+        --bg: light-dark(#ffffff, #0f1215);
+        --sf: light-dark(#f2f4f7, #191d23);
+        --sf2: light-dark(#e3e7ed, #262c35);
+        --ink: light-dark(#12161d, #eef1f5);
+        --mut: light-dark(#566070, #9ba5b3);
+        --ln: light-dark(#d5dae2, #2f3742);
+        --a: #1d63d8;
+        --b: #c4481f;
+        --ball: #d6ec2f;
+        --bad: #c8371e;
+        --gl: light-dark(#bfe3f5, #4c7a90);
+      }
+      :root[data-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+      }
+      :root[data-app-theme="light"] {
+        color-scheme: light;
+      }
+      :root[data-app-theme="dark"] {
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+        min-width: 0;
+      }
+      html {
+        scroll-padding-top: 72px;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font:
+          16px/1.5 Barlow,
+          system-ui,
+          sans-serif;
+        overflow-x: clip;
+        -webkit-tap-highlight-color: transparent;
+      }
+      button,
+      select,
+      input,
+      textarea {
+        font: inherit;
+        color: inherit;
+      }
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        padding: 8px max(4vw, 14px);
+        background: var(--bg);
+        border-bottom: 1px solid var(--ln);
+      }
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font:
+          700 24px/1 "Barlow Condensed",
+          sans-serif;
+        margin: 0;
+        white-space: nowrap;
+      }
+      .hctl {
+        display: flex;
+        gap: 6px;
+        align-items: center;
+      }
+      .tb {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 12px;
+        background: var(--sf2);
+        cursor: pointer;
+        display: grid;
+        place-items: center;
+        flex: none;
+      }
+      .tb svg {
+        width: 22px;
+        height: 22px;
+      }
+      .tb:focus-visible {
+        outline: 3px solid var(--a);
+        outline-offset: 2px;
+      }
+      .clk {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+        flex-wrap: wrap;
+        font-size: 14px;
+        color: var(--mut);
+        margin: -4px 0 10px;
+      }
+      .clk .lk {
+        min-height: 40px;
+        color: var(--ink);
+      }
+      .sch.done > div {
+        opacity: 0.75;
+      }
+      .sch.live,
+      .sch.pending {
+        background: var(--sf);
+        border-radius: 12px;
+        padding-inline: 8px;
+        border-bottom-color: transparent;
+      }
+      .now {
+        display: inline-block;
+        font-size: 12px;
+        font-weight: 700;
+        background: var(--ball);
+        color: #12161d;
+        border-radius: 99px;
+        padding: 1px 9px;
+        margin-right: 6px;
+        vertical-align: 2px;
+      }
+      .vs {
+        color: var(--mut);
+        margin: 0 5px;
+        font-size: 14px;
+      }
+      .div {
+        list-style: none;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--mut);
+        padding: 10px 4px;
+        border-bottom: 2px dashed var(--ln);
+        text-align: center;
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 10px;
+      }
+      .pc {
+        border-radius: 99px;
+        padding: 5px 12px;
+        font-size: 14px;
+        font-weight: 600;
+        border: 2px solid transparent;
+      }
+      .pc small {
+        font-size: 13px;
+        margin-left: 6px;
+        opacity: 0.75;
+      }
+      .cp-d {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .cp-p {
+        border-color: var(--ink);
+      }
+      .cp-n {
+        border: 2px dashed var(--ln);
+        color: var(--mut);
+      }
+      .leg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 14px;
+        font-size: 13px;
+        color: var(--mut);
+        margin: 0;
+      }
+      .leg i {
+        display: inline-block;
+        width: 14px;
+        height: 14px;
+        border-radius: 99px;
+        vertical-align: -2px;
+        margin-right: 5px;
+      }
+      .brand svg {
+        width: 24px;
+        height: 24px;
+      }
+      main {
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 14px max(4vw, 14px) calc(100px + env(safe-area-inset-bottom));
+      }
+      .tabs {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 5;
+        display: grid;
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+        background: var(--bg);
+        border-top: 1px solid var(--ln);
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .tabs button {
+        all: unset;
+        cursor: pointer;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 2px;
+        padding: 8px 4px 10px;
+        font:
+          600 13px/1.2 Barlow,
+          sans-serif;
+        color: var(--mut);
+        text-align: center;
+      }
+      .tabs button[aria-current="page"] {
+        color: var(--ink);
+      }
+      .tabs button[aria-current="page"] svg {
+        color: var(--a);
+      }
+      .tabs svg {
+        width: 24px;
+        height: 24px;
+      }
+      .tabs button:focus-visible {
+        outline: 3px solid var(--a);
+        outline-offset: -3px;
+      }
+      .seg {
+        display: inline-flex;
+        background: var(--sf2);
+        border-radius: 12px;
+        padding: 3px;
+        gap: 2px;
+      }
+      .seg button {
+        border: 0;
+        background: transparent;
+        min-width: 44px;
+        min-height: 42px;
+        padding: 0 12px;
+        border-radius: 9px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .seg button[aria-pressed="true"] {
+        background: var(--bg);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2);
+      }
+      .info {
+        display: grid;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 6px;
+        margin-bottom: 12px;
+      }
+      .info div {
+        background: var(--sf);
+        border-radius: 12px;
+        padding: 8px 10px;
+      }
+      .lab {
+        display: block;
+        font-size: 13px;
+        color: var(--mut);
+        line-height: 1.2;
+      }
+      .info b {
+        font:
+          700 23px/1.15 "Barlow Condensed",
+          sans-serif;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .over {
+        color: var(--bad);
+      }
+      @media (max-width: 440px) {
+        .info {
+          gap: 4px;
+        }
+        .info div {
+          padding: 6px 7px;
+        }
+        .info b {
+          font-size: 20px;
+        }
+      }
+      .mh {
+        display: flex;
+        justify-content: space-between;
+        align-items: baseline;
+        gap: 8px;
+        margin: 4px 0 8px;
+        flex-wrap: wrap;
+      }
+      .mh h1 {
+        font:
+          700 32px/1.05 "Barlow Condensed",
+          sans-serif;
+        margin: 0;
+      }
+      .mh span {
+        font-size: 14px;
+        color: var(--mut);
+      }
+      .board {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .side {
+        position: relative;
+        border-radius: 18px;
+        color: #fff;
+        min-height: clamp(220px, 37vh, 350px);
+      }
+      .side.a {
+        background: var(--a);
+      }
+      .side.b {
+        background: var(--b);
+      }
+      .tap {
+        all: unset;
+        box-sizing: border-box;
+        cursor: pointer;
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        padding: 14px 8px 66px;
+        text-align: center;
+        border-radius: 18px;
+      }
+      .tap:active {
+        background: rgba(255, 255, 255, 0.12);
+      }
+      .tap[aria-disabled="true"] {
+        cursor: default;
+      }
+      .tap[aria-disabled="true"]:active {
+        background: none;
+      }
+      .tap:focus-visible {
+        outline: 4px solid var(--ball);
+        outline-offset: -6px;
+      }
+      .nms {
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        font:
+          600 18px/1.2 Barlow,
+          sans-serif;
+      }
+      .nm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        overflow-wrap: anywhere;
+      }
+      .sc {
+        font:
+          700 clamp(92px, 27vw, 150px)/0.9 "Barlow Condensed",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .tag {
+        font-size: 13px;
+        font-weight: 600;
+        background: rgba(255, 255, 255, 0.22);
+        padding: 3px 10px;
+        border-radius: 99px;
+      }
+      .minus {
+        position: absolute;
+        left: 50%;
+        bottom: 12px;
+        transform: translateX(-50%);
+        min-width: 72px;
+        height: 44px;
+        border-radius: 22px;
+        border: 0;
+        background: rgba(0, 0, 0, 0.28);
+        color: #fff;
+        font:
+          600 19px/1 Barlow,
+          sans-serif;
+        cursor: pointer;
+      }
+      .minus:disabled {
+        opacity: 0.35;
+        cursor: default;
+      }
+      .ball {
+        width: 17px;
+        height: 17px;
+        flex: none;
+      }
+      .strip {
+        display: grid;
+        grid-template-columns: auto auto minmax(0, 1fr);
+        gap: 8px;
+        margin-top: 8px;
+      }
+      .strip > div {
+        background: var(--sf);
+        border-radius: 12px;
+        padding: 8px 12px;
+      }
+      .big {
+        font:
+          700 30px/1.1 "Barlow Condensed",
+          sans-serif;
+        white-space: nowrap;
+        font-variant-numeric: tabular-nums;
+      }
+      .big small,
+      .srv small {
+        font-size: 0.62em;
+        color: var(--mut);
+        font-weight: 600;
+      }
+      .srv {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font:
+          700 23px/1.3 "Barlow Condensed",
+          sans-serif;
+        overflow-wrap: anywhere;
+      }
+      .ctl {
+        display: grid;
+        gap: 8px;
+        margin-top: 12px;
+      }
+      .btns {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
+      }
+      .btn {
+        min-height: 52px;
+        border: 0;
+        border-radius: 14px;
+        padding: 4px 14px;
+        font:
+          600 18px/1.2 Barlow,
+          sans-serif;
+        cursor: pointer;
+      }
+      .btn.pri {
+        background: var(--ink);
+        color: var(--bg);
+      }
+      .btn.sec {
+        background: var(--sf2);
+        color: var(--ink);
+      }
+      .btn.stop {
+        background: var(--bad);
+        color: #fff;
+      }
+      .btn.go {
+        background: var(--a);
+        color: #fff;
+      }
+      .btn.xl {
+        min-height: 64px;
+        font-size: 22px;
+      }
+      .btn:disabled {
+        opacity: 0.45;
+        cursor: default;
+      }
+      .btn:focus-visible,
+      .seg button:focus-visible,
+      .minus:focus-visible,
+      .x:focus-visible,
+      .lk:focus-visible,
+      select:focus-visible,
+      .in:focus-visible,
+      .chk input:focus-visible {
+        outline: 3px solid var(--a);
+        outline-offset: 2px;
+      }
+      .pulse {
+        animation: pl 1.3s ease-in-out infinite;
+      }
+      @keyframes pl {
+        50% {
+          box-shadow: 0 0 0 7px color-mix(in srgb, var(--bad) 30%, transparent);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pulse {
+          animation: none;
+        }
+      }
+      .done16 {
+        background: var(--ball);
+        color: #12161d;
+        border-radius: 12px;
+        padding: 10px 14px;
+        font-weight: 600;
+        margin: 0;
+      }
+      .confirm {
+        background: var(--sf);
+        border-radius: 14px;
+        padding: 12px;
+        display: grid;
+        gap: 10px;
+      }
+      .confirm p {
+        margin: 0;
+        font-weight: 600;
+      }
+      .sit {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 6px;
+        margin: 12px 0 0;
+      }
+      .sit .lab {
+        display: inline;
+        margin-right: 2px;
+      }
+      .chip {
+        background: var(--sf2);
+        border-radius: 99px;
+        padding: 4px 12px;
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .note {
+        font-size: 14px;
+        color: var(--mut);
+        margin: 8px 0 0;
+      }
+      .card {
+        border: 1px solid var(--ln);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .card h2 {
+        font:
+          700 25px/1.1 "Barlow Condensed",
+          sans-serif;
+        margin: 0 0 10px;
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .card h2 small {
+        font:
+          600 15px Barlow,
+          sans-serif;
+        color: var(--mut);
+      }
+      .hrow {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+        margin-bottom: 6px;
+      }
+      .hrow h2 {
+        margin: 0;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        flex-wrap: wrap;
+        padding: 8px 0;
+        border-top: 1px solid var(--ln);
+      }
+      .row:first-of-type {
+        border-top: 0;
+      }
+      .step {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .step button {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        border: 0;
+        background: var(--sf2);
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .step b {
+        min-width: 74px;
+        text-align: center;
+        white-space: nowrap;
+      }
+      .chk {
+        cursor: pointer;
+      }
+      .chk input {
+        width: 26px;
+        height: 26px;
+        accent-color: var(--a);
+        margin: 0;
+      }
+      .pl {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      .pr {
+        display: grid;
+        grid-template-columns: minmax(0, 1.2fr) auto minmax(0, 1fr) 44px;
+        gap: 6px;
+        align-items: center;
+      }
+      @media (max-width: 540px) {
+        .pr {
+          grid-template-columns: minmax(0, 1fr) 50px 44px;
+          grid-template-areas: "n g g" "c c x";
+          padding-bottom: 10px;
+          border-bottom: 1px solid var(--ln);
+        }
+        .pr .in {
+          grid-area: n;
+        }
+        .pr .g {
+          grid-area: g;
+        }
+        .pr select {
+          grid-area: c;
+        }
+        .pr .x {
+          grid-area: x;
+        }
+      }
+      .in,
+      select {
+        min-height: 44px;
+        border: 1px solid var(--ln);
+        border-radius: 10px;
+        background: var(--bg);
+        padding: 0 10px;
+        font-size: 16px;
+        width: 100%;
+      }
+      .x {
+        width: 44px;
+        height: 44px;
+        border: 0;
+        border-radius: 10px;
+        background: var(--sf2);
+        font-size: 22px;
+        cursor: pointer;
+      }
+      .wide {
+        width: 100%;
+        margin-top: 10px;
+      }
+      table.st {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .st th,
+      .st td {
+        padding: 9px 6px;
+        text-align: right;
+        border-bottom: 1px solid var(--ln);
+        white-space: nowrap;
+      }
+      .st th {
+        font-size: 13px;
+        color: var(--mut);
+        font-weight: 600;
+      }
+      .st .l {
+        text-align: left;
+        white-space: normal;
+        overflow-wrap: anywhere;
+        width: 100%;
+      }
+      .st tbody tr:first-child td {
+        font-weight: 700;
+      }
+      .hl {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+      }
+      .hi {
+        display: grid;
+        grid-template-columns: 26px minmax(0, 1fr) auto;
+        gap: 8px;
+        align-items: center;
+        padding: 10px 0;
+        border-bottom: 1px solid var(--ln);
+      }
+      .hi:last-child {
+        border-bottom: 0;
+      }
+      .no {
+        font:
+          700 18px "Barlow Condensed",
+          sans-serif;
+        color: var(--mut);
+      }
+      .res {
+        font:
+          700 22px "Barlow Condensed",
+          sans-serif;
+        white-space: nowrap;
+        margin: 0 4px;
+      }
+      .du {
+        display: block;
+        font-size: 13px;
+        color: var(--mut);
+      }
+      .ta-a {
+        color: var(--a);
+        font-weight: 600;
+      }
+      .ta-b {
+        color: var(--b);
+        font-weight: 600;
+      }
+      .lk {
+        border: 0;
+        background: var(--sf2);
+        border-radius: 10px;
+        min-height: 44px;
+        padding: 0 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .ed {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 8px;
+      }
+      .ed input {
+        width: 72px;
+        min-height: 44px;
+        border: 1px solid var(--ln);
+        border-radius: 10px;
+        background: var(--bg);
+        padding: 0 8px;
+        font-size: 16px;
+      }
+      .ta {
+        width: 100%;
+        min-height: 170px;
+        margin-top: 10px;
+        border: 1px solid var(--ln);
+        border-radius: 10px;
+        padding: 10px;
+        font:
+          14px/1.45 ui-monospace,
+          Menlo,
+          monospace;
+        background: var(--sf);
+      }
+      .empty {
+        text-align: center;
+        padding: 48px 16px;
+      }
+      .links {
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+        padding-bottom: 6px;
+        margin-bottom: 8px;
+      }
+      .links button {
+        flex: none;
+        border: 0;
+        background: var(--sf2);
+        padding: 0 14px;
+        border-radius: 99px;
+        font-weight: 600;
+        font-size: 15px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      .rule svg.fg {
+        width: 100%;
+        height: auto;
+        display: block;
+        margin: 2px 0 4px;
+      }
+      .rule ul,
+      .rule ol {
+        padding-left: 22px;
+        margin: 10px 0 0;
+      }
+      .rule li {
+        margin: 6px 0;
+      }
+      .rule a {
+        color: var(--a);
+      }
+      .lbl {
+        font:
+          600 17px Barlow,
+          sans-serif;
+        fill: var(--ink);
+      }
+      .lw {
+        fill: #fff;
+      }
+      .ly {
+        fill: #12161d;
+      }
+      .gl {
+        fill: var(--gl);
+      }
+      .ms {
+        fill: var(--sf2);
+        stroke: var(--mut);
+        stroke-width: 1;
+        stroke-dasharray: 2 3;
+      }
+      .bar {
+        display: grid;
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 1fr);
+        gap: 3px;
+        margin-top: 6px;
+      }
+      .c {
+        height: 30px;
+        border-radius: 4px;
+        display: block;
+      }
+      .s0 {
+        background: var(--a);
+      }
+      .s1 {
+        background: var(--b);
+      }
+      .s2 {
+        background: color-mix(in srgb, var(--a) 50%, var(--bg));
+      }
+      .s3 {
+        background: color-mix(in srgb, var(--b) 50%, var(--bg));
+      }
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px 16px;
+        margin-top: 8px;
+        font-size: 15px;
+      }
+      .lg {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      .lg .c {
+        width: 16px;
+        height: 16px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: calc(88px + env(safe-area-inset-bottom));
+        transform: translateX(-50%);
+        background: var(--ink);
+        color: var(--bg);
+        padding: 10px 18px;
+        border-radius: 99px;
+        font-weight: 600;
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.2s;
+        max-width: 90vw;
+        text-align: center;
+        z-index: 9;
+      }
+      .toast.on {
+        opacity: 1;
+      }
+      .sh,
+      .svn,
+      .cl {
+        display: none;
+      }
+      .strip > div.fullp {
+        background: var(--ball);
+        color: #12161d;
+      }
+      .strip > div.fullp .lab,
+      .strip > div.fullp small {
+        color: #12161d;
+      }
+      .cl {
+        grid-area: cl;
+        justify-content: space-between;
+        gap: 4px 10px;
+        flex-wrap: wrap;
+        margin: 0;
+        font-size: 15px;
+        color: var(--mut);
+      }
+      .cl b {
+        color: var(--ink);
+        font:
+          700 19px/1.2 "Barlow Condensed",
+          sans-serif;
+        font-variant-numeric: tabular-nums;
+      }
+      .svn {
+        font-size: 13px;
+        font-weight: 600;
+        opacity: 0.85;
+      }
+      /* Phone landscape: navigation becomes a side rail; the match screen becomes team | controls | team */
+      @media (orientation: landscape) and (max-height: 540px) {
+        body {
+          padding-left: calc(76px + env(safe-area-inset-left));
+        }
+        .tabs {
+          top: 0;
+          right: auto;
+          width: calc(76px + env(safe-area-inset-left));
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: repeat(5, minmax(0, 1fr));
+          border-top: 0;
+          border-right: 1px solid var(--ln);
+          padding: 0 0 0 env(safe-area-inset-left);
+        }
+        .tabs button {
+          justify-content: center;
+          padding: 4px 2px;
+        }
+        main {
+          padding-bottom: 24px;
+        }
+        .toast {
+          bottom: 16px;
+          left: calc(50% + 38px);
+        }
+        body[data-tab="match"] .top {
+          display: none;
+        }
+        body[data-tab="match"] main {
+          max-width: none;
+          padding: 8px 10px;
+        }
+        .mv {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) minmax(200px, 236px) minmax(
+              0,
+              1fr
+            );
+          grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+          grid-template-areas: "a mh b" "a strip b" "a cl b" "a sit b" "a . b" "a ctl b";
+          column-gap: 10px;
+          row-gap: 6px;
+          height: calc(100vh - 16px);
+          height: calc(100dvh - 16px);
+          min-height: 270px;
+        }
+        .mv > .info,
+        .mv > .clk,
+        .mv > .note,
+        .ctl .note {
+          display: none;
+        }
+        .board {
+          display: contents;
+        }
+        .side {
+          min-height: 0;
+        }
+        .side.a {
+          grid-area: a;
+        }
+        .side.b {
+          grid-area: b;
+        }
+        .tap {
+          padding: 10px 8px 60px;
+          gap: 4px;
+        }
+        .nms {
+          font-size: 17px;
+        }
+        .sc {
+          font-size: clamp(60px, 31vh, 150px);
+        }
+        .svn {
+          display: inline;
+        }
+        .mh {
+          grid-area: mh;
+          margin: 0;
+        }
+        .mh h1 {
+          font-size: 24px;
+        }
+        .strip {
+          grid-area: strip;
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: 6px;
+          margin: 0;
+        }
+        .strip > div {
+          padding: 5px 10px;
+        }
+        .strip > div:nth-child(3) {
+          display: none;
+        }
+        .big {
+          font-size: 26px;
+        }
+        .cl {
+          display: flex;
+        }
+        .sit {
+          grid-area: sit;
+          margin: 0;
+          gap: 4px;
+        }
+        .sit .chip {
+          font-size: 14px;
+          padding: 2px 9px;
+        }
+        .ctl {
+          grid-area: ctl;
+          margin: 0;
+          gap: 6px;
+        }
+        .done16 {
+          display: none;
+        }
+        .btn {
+          font-size: 16px;
+          min-height: 46px;
+          padding: 4px 10px;
+        }
+        .btn.xl {
+          min-height: 56px;
+          font-size: 20px;
+        }
+        .lf {
+          display: none;
+        }
+        .sh {
+          display: inline;
+        }
+        .confirm {
+          padding: 8px;
+          gap: 6px;
+        }
+        .confirm p {
+          font-size: 15px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header class="top">
+      <p class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <circle
+            cx="12"
+            cy="12"
+            r="10"
+            fill="#d6ec2f"
+            stroke="rgba(0,0,0,.35)"
+          />
+          <path
+            d="M5 5.5c4.2 3 4.2 10 0 13M19 5.5c-4.2 3-4.2 10 0 13"
+            fill="none"
+            stroke="#fff"
+            stroke-width="1.8"
+          /></svg
+        >Padel Shuffle
+      </p>
+      <div class="hctl">
+        <button class="tb" id="themeBtn" data-act="theme"></button>
+        <div class="seg" id="lang" role="group" aria-label="Language"></div>
+      </div>
+    </header>
+    <main id="view"></main>
+    <nav class="tabs" id="tabs"></nav>
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script>
+      {
+        const KEY = "padelShuffle.v1";
+        const uid = () => Math.random().toString(36).slice(2, 9);
+        const SAMPLE = [
+          ["Ana", "F"],
+          ["Mihai", "M"],
+          ["Ioana", "F"],
+          ["Radu", "M"],
+          ["Elena", "F"],
+          ["Andrei", "M"],
+        ];
+        function fresh() {
+          const ps = SAMPLE.map(([n, g]) => ({ id: uid(), n, g, c: null }));
+          ps[0].c = ps[1].id;
+          ps[1].c = ps[0].id;
+          ps[2].c = ps[3].id;
+          ps[3].c = ps[2].id;
+          return {
+            v: 1,
+            lang: "ro",
+            tab: "match",
+            sort: "pts",
+            sample: true,
+            set: { court: 60, target: 16, serves: 4, noMvW: false },
+            players: ps,
+            ses: { t0: null, ms: [] },
+          };
+        }
+        let S = null;
+        try {
+          S = JSON.parse(localStorage.getItem(KEY));
+        } catch (e) {
+          S = null;
+        }
+        if (!S || S.v !== 1 || !Array.isArray(S.players)) S = fresh();
+        const save = () => {
+          try {
+            localStorage.setItem(KEY, JSON.stringify(S));
+          } catch (e) {}
+        };
+        const ui = {
+          confirmStop: false,
+          confirmNew: false,
+          edit: null,
+          copyText: null,
+        };
 
-const T={
-en:{tabMatch:'Match',tabPlayers:'Players',tabStand:'Standings',tabRules:'Rules',
-courtLeft:'Court time left',courtShort:'Court',reshuffleS:'Reshuffle',rotS:'1st server ⇄',overTime:'Over court time',played:'Matches',pairs:'Partner pairs',fit:'Still fit',
-start:'Start match',stop:'Stop match',reshuffle:'Reshuffle',rot:'Change first server',
-points:'Points',time:'Time',serving:'Serve',matchN:'Match {n}',pending:'Ready to start',live:'In play',
-done16:'{n} points played. Press Stop for the next match.',confirmStop:'Only {n} of {t} points played. Stop anyway?',
-yes:'Yes, stop',no:'Keep playing',sitting:'Sitting out:',coupleTag:"Couple's match",
-last:'Last match: {a} {sa}–{sb} {b} in {t}',tapHint:'Tap a team to add a point. The first tap also starts the timer.',
-needPlayers:'Add at least 4 players to start.',goPlayers:'Go to Players',
-allPairs:'Every partner pair has played. New matches still avoid repeats.',
-sample:'Sample players. Replace them with yours in Players.',addPt:'Add a point',minus:'Remove a point',
-settings:'Settings',courtTime:'Court time',min:'min',target:'Points per match',serves:'Serves in a row',noMvW:'Avoid 2 men vs 2 women',
-players:'Players',name:'Name',male:'M',female:'F',man:'Man',woman:'Woman',couple:'Couple with',none:'No couple',remove:'Remove player',
-add:'Add player',maxNote:'One court takes 4 to 6 players. With 5 or 6, the app rotates who sits out.',
-cantDel:'This player is in the match being played.',
-newSession:'New session',newHint:'Clears scores and timers, keeps the players.',confirmNew:'Clear all scores of this session?',confirmYes:'Yes, clear',
-standings:'Standings',player:'Player',mp:'M',pts:'Pts',diff:'+/−',avg:'Avg',sortTotal:'Total',sortAvg:'Average',
-history:'Matches',noMatches:'No finished matches yet.',edit:'Edit',save:'Save',cancel:'Cancel',
-copy:'Copy summary',copied:'Copied. Paste it in WhatsApp.',copyFail:'Copying is blocked here. Select the text below.',
-sumTitle:'Padel Americano, {d}',ptsW:'pts',mW:'matches',sessionReady:'New session ready',
-tabSched:'Schedule',nowPlaying:'Now',upNext:'Next',roundDone:'Full round: by here every partner pair has played. Any match after this is an extra mix that avoids repeats.',
-replan:'Regenerate upcoming matches',replanned:'Upcoming matches regenerated',pairsT:'Partner pairs',legPlayed:'played',legPlanned:'in the schedule',legNot:'not yet',
-planned:'planned',afterThis:'After this match',clockNote:'The court clock starts with match 1.',clockNow:'Start now',clockStarted:'Court clock started',
-themeL:'Switch to light theme',themeD:'Switch to dark theme',
-schedNote:'Scores don’t change the schedule. It only changes if you reshuffle, regenerate, or edit the players.',
-lGlass:'Glass',lMesh:'Mesh',lNet:'Net',lSL:'Service line',lSB:'Service|box',lDim:'20 × 10 m',lServer:'Server',lTarget:'Target box',lBounce:'Bounce',lIn:'In: bounce, then glass',lOut:'Out: glass before the bounce'},
-ro:{tabMatch:'Meci',tabPlayers:'Jucători',tabStand:'Clasament',tabRules:'Reguli',
-courtLeft:'Timp rămas pe teren',courtShort:'Teren',reshuffleS:'Amestecă',rotS:'Primul serviciu ⇄',overTime:'Timp de teren depășit',played:'Meciuri',pairs:'Perechi formate',fit:'Mai încap',
-start:'Pornește meciul',stop:'Oprește meciul',reshuffle:'Amestecă din nou',rot:'Schimbă primul la serviciu',
-points:'Puncte',time:'Timp',serving:'Serviciu',matchN:'Meciul {n}',pending:'Gata de start',live:'În joc',
-done16:'S-au jucat {n} puncte. Apasă Stop pentru meciul următor.',confirmStop:'S-au jucat doar {n} din {t} puncte. Oprești totuși?',
-yes:'Da, oprește',no:'Continuă jocul',sitting:'Stau pe bancă:',coupleTag:'Meciul cuplului',
-last:'Meciul anterior: {a} {sa}–{sb} {b} în {t}',tapHint:'Atinge o echipă ca să adaugi un punct. Prima atingere pornește și cronometrul.',
-needPlayers:'Adaugă cel puțin 4 jucători ca să începi.',goPlayers:'Mergi la Jucători',
-allPairs:'Toate perechile posibile au jucat. Meciurile noi evită în continuare repetările.',
-sample:'Jucători de exemplu. Înlocuiește-i cu ai voștri la Jucători.',addPt:'Adaugă un punct',minus:'Scade un punct',
-settings:'Setări',courtTime:'Timp de teren',min:'min',target:'Puncte pe meci',serves:'Servicii la rând',noMvW:'Evită 2 bărbați vs 2 femei',
-players:'Jucători',name:'Nume',male:'B',female:'F',man:'Bărbat',woman:'Femeie',couple:'Cuplu cu',none:'Fără cuplu',remove:'Șterge jucătorul',
-add:'Adaugă jucător',maxNote:'Un teren primește 4–6 jucători. La 5 sau 6, aplicația rotește cine stă pe bancă.',
-cantDel:'Jucătorul e în meciul care se joacă acum.',
-newSession:'Sesiune nouă',newHint:'Șterge scorurile și timpii, păstrează jucătorii.',confirmNew:'Ștergi toate scorurile acestei sesiuni?',confirmYes:'Da, șterge',
-standings:'Clasament',player:'Jucător',mp:'M',pts:'Pct',diff:'+/−',avg:'Medie',sortTotal:'Total',sortAvg:'Medie',
-history:'Meciuri',noMatches:'Niciun meci terminat încă.',edit:'Editează',save:'Salvează',cancel:'Anulează',
-copy:'Copiază rezumatul',copied:'Copiat. Lipește-l în WhatsApp.',copyFail:'Copierea e blocată aici. Selectează textul de mai jos.',
-sumTitle:'Padel Americano, {d}',ptsW:'pct',mW:'meciuri',sessionReady:'Sesiune nouă pregătită',
-tabSched:'Program',nowPlaying:'Acum',upNext:'Urmează',roundDone:'Tur complet: până aici au jucat împreună toate perechile. Orice meci de după e un amestec în plus, fără repetări.',
-replan:'Regenerează meciurile următoare',replanned:'Meciurile următoare au fost regenerate',pairsT:'Perechi',legPlayed:'au jucat',legPlanned:'în program',legNot:'încă nu',
-planned:'în program',afterThis:'După acest meci',clockNote:'Timpul de teren pornește cu meciul 1.',clockNow:'Pornește acum',clockStarted:'Timpul de teren a pornit',
-themeL:'Treci la tema luminoasă',themeD:'Treci la tema întunecată',
-schedNote:'Scorurile nu schimbă programul. Se schimbă doar dacă amesteci, regenerezi sau modifici jucătorii.',
-lGlass:'Sticlă',lMesh:'Plasă',lNet:'Fileu',lSL:'Linia de serviciu',lSB:'Careu de|serviciu',lDim:'20 × 10 m',lServer:'La serviciu',lTarget:'Careul țintă',lBounce:'Sare aici',lIn:'Bună: sare, apoi sticla',lOut:'Out: sticla înainte de săritură'}
-};
-const t=(k,v={})=>String(T[S.lang][k]??T.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+        const T = {
+          en: {
+            tabMatch: "Match",
+            tabPlayers: "Players",
+            tabStand: "Standings",
+            tabRules: "Rules",
+            courtLeft: "Court time left",
+            courtShort: "Court",
+            reshuffleS: "Reshuffle",
+            rotS: "1st server ⇄",
+            overTime: "Over court time",
+            played: "Matches",
+            pairs: "Partner pairs",
+            fit: "Still fit",
+            start: "Start match",
+            stop: "Stop match",
+            reshuffle: "Reshuffle",
+            rot: "Change first server",
+            points: "Points",
+            time: "Time",
+            serving: "Serve",
+            matchN: "Match {n}",
+            pending: "Ready to start",
+            live: "In play",
+            done16: "{n} points played. Press Stop for the next match.",
+            confirmStop: "Only {n} of {t} points played. Stop anyway?",
+            yes: "Yes, stop",
+            no: "Keep playing",
+            sitting: "Sitting out:",
+            coupleTag: "Couple's match",
+            last: "Last match: {a} {sa}–{sb} {b} in {t}",
+            tapHint:
+              "Tap a team to add a point. The first tap also starts the timer.",
+            needPlayers: "Add at least 4 players to start.",
+            goPlayers: "Go to Players",
+            allPairs:
+              "Every partner pair has played. New matches still avoid repeats.",
+            sample: "Sample players. Replace them with yours in Players.",
+            addPt: "Add a point",
+            minus: "Remove a point",
+            settings: "Settings",
+            courtTime: "Court time",
+            min: "min",
+            target: "Points per match",
+            serves: "Serves in a row",
+            noMvW: "Avoid 2 men vs 2 women",
+            players: "Players",
+            name: "Name",
+            male: "M",
+            female: "F",
+            man: "Man",
+            woman: "Woman",
+            couple: "Couple with",
+            none: "No couple",
+            remove: "Remove player",
+            add: "Add player",
+            maxNote:
+              "One court takes 4 to 6 players. With 5 or 6, the app rotates who sits out.",
+            cantDel: "This player is in the match being played.",
+            newSession: "New session",
+            newHint: "Clears scores and timers, keeps the players.",
+            confirmNew: "Clear all scores of this session?",
+            confirmYes: "Yes, clear",
+            standings: "Standings",
+            player: "Player",
+            mp: "M",
+            pts: "Pts",
+            diff: "+/−",
+            avg: "Avg",
+            sortTotal: "Total",
+            sortAvg: "Average",
+            history: "Matches",
+            noMatches: "No finished matches yet.",
+            edit: "Edit",
+            save: "Save",
+            cancel: "Cancel",
+            copy: "Copy summary",
+            copied: "Copied. Paste it in WhatsApp.",
+            copyFail: "Copying is blocked here. Select the text below.",
+            sumTitle: "Padel Americano, {d}",
+            ptsW: "pts",
+            mW: "matches",
+            sessionReady: "New session ready",
+            tabSched: "Schedule",
+            nowPlaying: "Now",
+            upNext: "Next",
+            roundDone:
+              "Full round: by here every partner pair has played. Any match after this is an extra mix that avoids repeats.",
+            replan: "Regenerate upcoming matches",
+            replanned: "Upcoming matches regenerated",
+            pairsT: "Partner pairs",
+            legPlayed: "played",
+            legPlanned: "in the schedule",
+            legNot: "not yet",
+            planned: "planned",
+            afterThis: "After this match",
+            clockNote: "The court clock starts with match 1.",
+            clockNow: "Start now",
+            clockStarted: "Court clock started",
+            themeL: "Switch to light theme",
+            themeD: "Switch to dark theme",
+            schedNote:
+              "Scores don’t change the schedule. It only changes if you reshuffle, regenerate, or edit the players.",
+            lGlass: "Glass",
+            lMesh: "Mesh",
+            lNet: "Net",
+            lSL: "Service line",
+            lSB: "Service|box",
+            lDim: "20 × 10 m",
+            lServer: "Server",
+            lTarget: "Target box",
+            lBounce: "Bounce",
+            lIn: "In: bounce, then glass",
+            lOut: "Out: glass before the bounce",
+          },
+          ro: {
+            tabMatch: "Meci",
+            tabPlayers: "Jucători",
+            tabStand: "Clasament",
+            tabRules: "Reguli",
+            courtLeft: "Timp rămas pe teren",
+            courtShort: "Teren",
+            reshuffleS: "Amestecă",
+            rotS: "Primul serviciu ⇄",
+            overTime: "Timp de teren depășit",
+            played: "Meciuri",
+            pairs: "Perechi formate",
+            fit: "Mai încap",
+            start: "Pornește meciul",
+            stop: "Oprește meciul",
+            reshuffle: "Amestecă din nou",
+            rot: "Schimbă primul la serviciu",
+            points: "Puncte",
+            time: "Timp",
+            serving: "Serviciu",
+            matchN: "Meciul {n}",
+            pending: "Gata de start",
+            live: "În joc",
+            done16: "S-au jucat {n} puncte. Apasă Stop pentru meciul următor.",
+            confirmStop: "S-au jucat doar {n} din {t} puncte. Oprești totuși?",
+            yes: "Da, oprește",
+            no: "Continuă jocul",
+            sitting: "Stau pe bancă:",
+            coupleTag: "Meciul cuplului",
+            last: "Meciul anterior: {a} {sa}–{sb} {b} în {t}",
+            tapHint:
+              "Atinge o echipă ca să adaugi un punct. Prima atingere pornește și cronometrul.",
+            needPlayers: "Adaugă cel puțin 4 jucători ca să începi.",
+            goPlayers: "Mergi la Jucători",
+            allPairs:
+              "Toate perechile posibile au jucat. Meciurile noi evită în continuare repetările.",
+            sample:
+              "Jucători de exemplu. Înlocuiește-i cu ai voștri la Jucători.",
+            addPt: "Adaugă un punct",
+            minus: "Scade un punct",
+            settings: "Setări",
+            courtTime: "Timp de teren",
+            min: "min",
+            target: "Puncte pe meci",
+            serves: "Servicii la rând",
+            noMvW: "Evită 2 bărbați vs 2 femei",
+            players: "Jucători",
+            name: "Nume",
+            male: "B",
+            female: "F",
+            man: "Bărbat",
+            woman: "Femeie",
+            couple: "Cuplu cu",
+            none: "Fără cuplu",
+            remove: "Șterge jucătorul",
+            add: "Adaugă jucător",
+            maxNote:
+              "Un teren primește 4–6 jucători. La 5 sau 6, aplicația rotește cine stă pe bancă.",
+            cantDel: "Jucătorul e în meciul care se joacă acum.",
+            newSession: "Sesiune nouă",
+            newHint: "Șterge scorurile și timpii, păstrează jucătorii.",
+            confirmNew: "Ștergi toate scorurile acestei sesiuni?",
+            confirmYes: "Da, șterge",
+            standings: "Clasament",
+            player: "Jucător",
+            mp: "M",
+            pts: "Pct",
+            diff: "+/−",
+            avg: "Medie",
+            sortTotal: "Total",
+            sortAvg: "Medie",
+            history: "Meciuri",
+            noMatches: "Niciun meci terminat încă.",
+            edit: "Editează",
+            save: "Salvează",
+            cancel: "Anulează",
+            copy: "Copiază rezumatul",
+            copied: "Copiat. Lipește-l în WhatsApp.",
+            copyFail: "Copierea e blocată aici. Selectează textul de mai jos.",
+            sumTitle: "Padel Americano, {d}",
+            ptsW: "pct",
+            mW: "meciuri",
+            sessionReady: "Sesiune nouă pregătită",
+            tabSched: "Program",
+            nowPlaying: "Acum",
+            upNext: "Urmează",
+            roundDone:
+              "Tur complet: până aici au jucat împreună toate perechile. Orice meci de după e un amestec în plus, fără repetări.",
+            replan: "Regenerează meciurile următoare",
+            replanned: "Meciurile următoare au fost regenerate",
+            pairsT: "Perechi",
+            legPlayed: "au jucat",
+            legPlanned: "în program",
+            legNot: "încă nu",
+            planned: "în program",
+            afterThis: "După acest meci",
+            clockNote: "Timpul de teren pornește cu meciul 1.",
+            clockNow: "Pornește acum",
+            clockStarted: "Timpul de teren a pornit",
+            themeL: "Treci la tema luminoasă",
+            themeD: "Treci la tema întunecată",
+            schedNote:
+              "Scorurile nu schimbă programul. Se schimbă doar dacă amesteci, regenerezi sau modifici jucătorii.",
+            lGlass: "Sticlă",
+            lMesh: "Plasă",
+            lNet: "Fileu",
+            lSL: "Linia de serviciu",
+            lSB: "Careu de|serviciu",
+            lDim: "20 × 10 m",
+            lServer: "La serviciu",
+            lTarget: "Careul țintă",
+            lBounce: "Sare aici",
+            lIn: "Bună: sare, apoi sticla",
+            lOut: "Out: sticla înainte de săritură",
+          },
+        };
+        const t = (k, v = {}) =>
+          String(T[S.lang][k] ?? T.en[k] ?? k).replace(
+            /\{(\w+)\}/g,
+            (_, x) => v[x] ?? "",
+          );
+        const esc = (s) =>
+          String(s).replace(
+            /[&<>"']/g,
+            (c) =>
+              ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+              })[c],
+          );
 
-const RU={
-en:[
-{id:'r-court',h:'The court',fig:'court',li:[
-'Padel is always played 2 against 2, on a 20 × 10 m court split by a net.',
-'Both ends are glass walls; the sides are mostly metal mesh.',
-'Each half has two service boxes between the net and the service line, split by the centre line.']},
-{id:'r-serve',h:'The serve',fig:'serve',li:[
-'Stand behind the service line, bounce the ball once and hit it underarm, at or below waist height, with one foot on the ground.',
-'Serve diagonally into the opponents’ service box. Start from the right side, then switch sides after every point.',
-'You get two tries. Two faults give the point to the opponents.',
-'Lands in the box, then hits the glass: good, play on. Lands in the box, then hits the mesh: fault.',
-'Touches the net and lands in the box: let, serve again.',
-'The receiver must let the serve bounce. No volley on the return.']},
-{id:'r-rally',h:'Rally and walls',fig:'walls',li:[
-'The ball may bounce only once on your side.',
-'After that bounce it can come off your glass or mesh and you can still return it.',
-'You may hit the ball against your own walls to send it over the net.',
-'Your shot must bounce on the opponents’ floor before it touches their walls or mesh, or you lose the point.',
-'Volleys are allowed, except on the return of serve.',
-'If the ball touches you or your partner, you lose the point. Never touch the net with your body or racket.']},
-{id:'r-amer',h:'Our Americano',fig:'bar',li:[
-'Teams change every match and you collect points for yourself.',
-'A match is {target} points in total. Every rally is one point (no 15-30-40), and the match ends at exactly {target}, for example 9–7.',
-'Serve order: A1 serves {serves} in a row, then B1, then A2, then B2. In a 16-point match with 4 serves each, everyone serves once.',
-'Both partners get their team’s points in the standings.',
-'Couples play their first match together, and after that they are never partners again.',
-'With 5 or 6 players, 1 or 2 sit out each match. The app rotates them fairly.',
-'When every partner pair has played and there is still court time, keep going: the app makes new mixes that avoid repeats.']},
-{id:'r-pt',h:'Adding a score in Playtomic',ol:[
-'Open your profile and tap the three lines at the top right.',
-'Go to Your Activity, then Matches, and tap the blue “Upload a score” button.',
-'Fill in the sport (padel), the players (doubles), date and time, location, and whether it was casual or competitive.',
-'Create the match, then add the score.'],li:[
-'Only matches from the last 30 days can be added.',
-'A competitive match needs all 4 players to have a Playtomic level and to accept the result. Otherwise it is saved as casual.',
-'Catch: Playtomic checks scores as tennis sets (7 games at most), so an Americano score like 9–7 counts as an invalid set, and every match of the evening would need its own upload. Sharing the summary from Standings is usually simpler.'],
-foot:'<p class="note">Menus can change. <a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic">Playtomic help: uploading a result</a></p>'}
-],
-ro:[
-{id:'r-court',h:'Terenul',fig:'court',li:[
-'Padelul se joacă mereu 2 la 2, pe un teren de 20 × 10 m împărțit de fileu.',
-'La ambele capete sunt pereți de sticlă; pe laterale e mai ales plasă metalică.',
-'Fiecare jumătate are două careuri de serviciu, între fileu și linia de serviciu, despărțite de linia de mijloc.']},
-{id:'r-serve',h:'Serviciul',fig:'serve',li:[
-'Stai în spatele liniei de serviciu, lași mingea să sară o dată și o lovești de jos, la nivelul taliei sau mai jos, cu un picior pe sol.',
-'Servești pe diagonală, în careul de serviciu al adversarilor. Începi din partea dreaptă, apoi schimbi partea după fiecare punct.',
-'Ai două încercări. Două greșeli dau punctul adversarilor.',
-'Cade în careu, apoi lovește sticla: e bun, se joacă. Cade în careu, apoi lovește plasa: greșeală.',
-'Atinge fileul și cade în careu: let, se repetă serviciul.',
-'Cel care primește trebuie să lase mingea să sară. Fără voleu la retur.']},
-{id:'r-rally',h:'Schimbul și pereții',fig:'walls',li:[
-'Mingea poate sări o singură dată în terenul tău.',
-'După această săritură poate lovi sticla sau plasa din spatele tău și o poți returna în continuare.',
-'Poți lovi mingea în propriii pereți ca să treacă peste fileu.',
-'Lovitura ta trebuie să sară în terenul adversarilor înainte să atingă pereții sau plasa lor, altfel pierzi punctul.',
-'Voleul e permis, mai puțin la returul serviciului.',
-'Dacă mingea te atinge pe tine sau pe partener, pierdeți punctul. Nu atinge niciodată fileul cu corpul sau racheta.']},
-{id:'r-amer',h:'Americano la noi',fig:'bar',li:[
-'Echipele se schimbă la fiecare meci și strângi puncte pentru tine.',
-'Un meci are {target} puncte în total. Fiecare schimb e un punct (fără 15-30-40), iar meciul se termină la exact {target}, de exemplu 9–7.',
-'Ordinea la serviciu: A1 servește de {serves} ori la rând, apoi B1, apoi A2, apoi B2. La 16 puncte cu câte 4 servicii, fiecare servește o dată.',
-'Ambii parteneri primesc în clasament punctele echipei.',
-'Cuplurile joacă împreună primul lor meci, iar după aceea nu mai sunt parteneri.',
-'La 5 sau 6 jucători, 1 sau 2 stau pe bancă la fiecare meci. Aplicația îi rotește corect.',
-'Când toate perechile au jucat și mai e timp de teren, continuați: aplicația face amestecuri noi fără repetări.']},
-{id:'r-pt',h:'Scorul în Playtomic',ol:[
-'Deschide profilul și apasă pe cele trei linii din dreapta sus.',
-'Intră la Your Activity, apoi Matches, și apasă butonul albastru „Upload a score”.',
-'Completează sportul (padel), jucătorii (dublu), data și ora, locul și dacă meciul a fost casual sau competitiv.',
-'Creează meciul, apoi adaugă scorul.'],li:[
-'Se pot adăuga doar meciuri din ultimele 30 de zile.',
-'Un meci competitiv cere ca toți cei 4 jucători să aibă nivel Playtomic și să accepte rezultatul. Altfel se salvează drept casual.',
-'Atenție: Playtomic verifică scorurile ca seturi de tenis (maximum 7 game-uri), deci un scor Americano ca 9–7 contează drept set invalid, iar fiecare meci din seară ar trebui încărcat separat. De obicei e mai simplu să trimiteți rezumatul din Clasament.'],
-foot:'<p class="note">Meniurile se pot schimba. <a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic">Ajutor Playtomic: încărcarea unui rezultat</a></p>'}
-]};
+        const RU = {
+          en: [
+            {
+              id: "r-court",
+              h: "The court",
+              fig: "court",
+              li: [
+                "Padel is always played 2 against 2, on a 20 × 10 m court split by a net.",
+                "Both ends are glass walls; the sides are mostly metal mesh.",
+                "Each half has two service boxes between the net and the service line, split by the centre line.",
+              ],
+            },
+            {
+              id: "r-serve",
+              h: "The serve",
+              fig: "serve",
+              li: [
+                "Stand behind the service line, bounce the ball once and hit it underarm, at or below waist height, with one foot on the ground.",
+                "Serve diagonally into the opponents’ service box. Start from the right side, then switch sides after every point.",
+                "You get two tries. Two faults give the point to the opponents.",
+                "Lands in the box, then hits the glass: good, play on. Lands in the box, then hits the mesh: fault.",
+                "Touches the net and lands in the box: let, serve again.",
+                "The receiver must let the serve bounce. No volley on the return.",
+              ],
+            },
+            {
+              id: "r-rally",
+              h: "Rally and walls",
+              fig: "walls",
+              li: [
+                "The ball may bounce only once on your side.",
+                "After that bounce it can come off your glass or mesh and you can still return it.",
+                "You may hit the ball against your own walls to send it over the net.",
+                "Your shot must bounce on the opponents’ floor before it touches their walls or mesh, or you lose the point.",
+                "Volleys are allowed, except on the return of serve.",
+                "If the ball touches you or your partner, you lose the point. Never touch the net with your body or racket.",
+              ],
+            },
+            {
+              id: "r-amer",
+              h: "Our Americano",
+              fig: "bar",
+              li: [
+                "Teams change every match and you collect points for yourself.",
+                "A match is {target} points in total. Every rally is one point (no 15-30-40), and the match ends at exactly {target}, for example 9–7.",
+                "Serve order: A1 serves {serves} in a row, then B1, then A2, then B2. In a 16-point match with 4 serves each, everyone serves once.",
+                "Both partners get their team’s points in the standings.",
+                "Couples play their first match together, and after that they are never partners again.",
+                "With 5 or 6 players, 1 or 2 sit out each match. The app rotates them fairly.",
+                "When every partner pair has played and there is still court time, keep going: the app makes new mixes that avoid repeats.",
+              ],
+            },
+            {
+              id: "r-pt",
+              h: "Adding a score in Playtomic",
+              ol: [
+                "Open your profile and tap the three lines at the top right.",
+                "Go to Your Activity, then Matches, and tap the blue “Upload a score” button.",
+                "Fill in the sport (padel), the players (doubles), date and time, location, and whether it was casual or competitive.",
+                "Create the match, then add the score.",
+              ],
+              li: [
+                "Only matches from the last 30 days can be added.",
+                "A competitive match needs all 4 players to have a Playtomic level and to accept the result. Otherwise it is saved as casual.",
+                "Catch: Playtomic checks scores as tennis sets (7 games at most), so an Americano score like 9–7 counts as an invalid set, and every match of the evening would need its own upload. Sharing the summary from Standings is usually simpler.",
+              ],
+              foot: '<p class="note">Menus can change. <a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic">Playtomic help: uploading a result</a></p>',
+            },
+          ],
+          ro: [
+            {
+              id: "r-court",
+              h: "Terenul",
+              fig: "court",
+              li: [
+                "Padelul se joacă mereu 2 la 2, pe un teren de 20 × 10 m împărțit de fileu.",
+                "La ambele capete sunt pereți de sticlă; pe laterale e mai ales plasă metalică.",
+                "Fiecare jumătate are două careuri de serviciu, între fileu și linia de serviciu, despărțite de linia de mijloc.",
+              ],
+            },
+            {
+              id: "r-serve",
+              h: "Serviciul",
+              fig: "serve",
+              li: [
+                "Stai în spatele liniei de serviciu, lași mingea să sară o dată și o lovești de jos, la nivelul taliei sau mai jos, cu un picior pe sol.",
+                "Servești pe diagonală, în careul de serviciu al adversarilor. Începi din partea dreaptă, apoi schimbi partea după fiecare punct.",
+                "Ai două încercări. Două greșeli dau punctul adversarilor.",
+                "Cade în careu, apoi lovește sticla: e bun, se joacă. Cade în careu, apoi lovește plasa: greșeală.",
+                "Atinge fileul și cade în careu: let, se repetă serviciul.",
+                "Cel care primește trebuie să lase mingea să sară. Fără voleu la retur.",
+              ],
+            },
+            {
+              id: "r-rally",
+              h: "Schimbul și pereții",
+              fig: "walls",
+              li: [
+                "Mingea poate sări o singură dată în terenul tău.",
+                "După această săritură poate lovi sticla sau plasa din spatele tău și o poți returna în continuare.",
+                "Poți lovi mingea în propriii pereți ca să treacă peste fileu.",
+                "Lovitura ta trebuie să sară în terenul adversarilor înainte să atingă pereții sau plasa lor, altfel pierzi punctul.",
+                "Voleul e permis, mai puțin la returul serviciului.",
+                "Dacă mingea te atinge pe tine sau pe partener, pierdeți punctul. Nu atinge niciodată fileul cu corpul sau racheta.",
+              ],
+            },
+            {
+              id: "r-amer",
+              h: "Americano la noi",
+              fig: "bar",
+              li: [
+                "Echipele se schimbă la fiecare meci și strângi puncte pentru tine.",
+                "Un meci are {target} puncte în total. Fiecare schimb e un punct (fără 15-30-40), iar meciul se termină la exact {target}, de exemplu 9–7.",
+                "Ordinea la serviciu: A1 servește de {serves} ori la rând, apoi B1, apoi A2, apoi B2. La 16 puncte cu câte 4 servicii, fiecare servește o dată.",
+                "Ambii parteneri primesc în clasament punctele echipei.",
+                "Cuplurile joacă împreună primul lor meci, iar după aceea nu mai sunt parteneri.",
+                "La 5 sau 6 jucători, 1 sau 2 stau pe bancă la fiecare meci. Aplicația îi rotește corect.",
+                "Când toate perechile au jucat și mai e timp de teren, continuați: aplicația face amestecuri noi fără repetări.",
+              ],
+            },
+            {
+              id: "r-pt",
+              h: "Scorul în Playtomic",
+              ol: [
+                "Deschide profilul și apasă pe cele trei linii din dreapta sus.",
+                "Intră la Your Activity, apoi Matches, și apasă butonul albastru „Upload a score”.",
+                "Completează sportul (padel), jucătorii (dublu), data și ora, locul și dacă meciul a fost casual sau competitiv.",
+                "Creează meciul, apoi adaugă scorul.",
+              ],
+              li: [
+                "Se pot adăuga doar meciuri din ultimele 30 de zile.",
+                "Un meci competitiv cere ca toți cei 4 jucători să aibă nivel Playtomic și să accepte rezultatul. Altfel se salvează drept casual.",
+                "Atenție: Playtomic verifică scorurile ca seturi de tenis (maximum 7 game-uri), deci un scor Americano ca 9–7 contează drept set invalid, iar fiecare meci din seară ar trebui încărcat separat. De obicei e mai simplu să trimiteți rezumatul din Clasament.",
+              ],
+              foot: '<p class="note">Meniurile se pot schimba. <a href="https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic">Ajutor Playtomic: încărcarea unui rezultat</a></p>',
+            },
+          ],
+        };
 
-const P=id=>S.players.find(p=>p.id===id);
-const nm=id=>{const p=P(id);return p?(p.n.trim()||'?'):'?'};
-const nmM=(m,id)=>P(id)?nm(id):((m.nm&&m.nm[id])||'?');
-const k2=(a,b)=>a<b?a+'|'+b:b+'|'+a;
-const msig=(a,b)=>[k2(a[0],a[1]),k2(b[0],b[1])].sort().join('/');
-const fmt=ms=>{const s=Math.floor(Math.max(0,ms)/1000),h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return (h?h+':'+String(m).padStart(2,'0'):m)+':'+String(x).padStart(2,'0')};
-const cur=()=>{const ms=S.ses.ms,m=ms[ms.length-1];return m&&m.st!=='done'?m:null};
-const done=()=>S.ses.ms.filter(m=>m.st==='done');
-const gOf=id=>(P(id)||{}).g||'M';
-const ttype=tm=>tm.map(gOf).sort().join('');
-const mtype=(a,b)=>[ttype(a),ttype(b)].sort().join('-');
-function couples(){const r=[];S.players.forEach(p=>{if(p.c&&P(p.c)&&p.id<p.c)r.push([p.id,p.c])});return r}
+        const P = (id) => S.players.find((p) => p.id === id);
+        const nm = (id) => {
+          const p = P(id);
+          return p ? p.n.trim() || "?" : "?";
+        };
+        const nmM = (m, id) => (P(id) ? nm(id) : (m.nm && m.nm[id]) || "?");
+        const k2 = (a, b) => (a < b ? a + "|" + b : b + "|" + a);
+        const msig = (a, b) =>
+          [k2(a[0], a[1]), k2(b[0], b[1])].sort().join("/");
+        const fmt = (ms) => {
+          const s = Math.floor(Math.max(0, ms) / 1000),
+            h = Math.floor(s / 3600),
+            m = Math.floor((s % 3600) / 60),
+            x = s % 60;
+          return (
+            (h ? h + ":" + String(m).padStart(2, "0") : m) +
+            ":" +
+            String(x).padStart(2, "0")
+          );
+        };
+        const cur = () => {
+          const ms = S.ses.ms,
+            m = ms[ms.length - 1];
+          return m && m.st !== "done" ? m : null;
+        };
+        const done = () => S.ses.ms.filter((m) => m.st === "done");
+        const gOf = (id) => (P(id) || {}).g || "M";
+        const ttype = (tm) => tm.map(gOf).sort().join("");
+        const mtype = (a, b) => [ttype(a), ttype(b)].sort().join("-");
+        function couples() {
+          const r = [];
+          S.players.forEach((p) => {
+            if (p.c && P(p.c) && p.id < p.c) r.push([p.id, p.c]);
+          });
+          return r;
+        }
 
-function hist(extra){
-  const ids=S.players.map(p=>p.id),pl={},pt={},op={},sig=new Set(),ms=done().concat(extra||[]);
-  ids.forEach(i=>pl[i]=0);
-  ms.forEach(m=>{
-    [...m.a,...m.b].forEach(i=>{if(i in pl)pl[i]++});
-    [m.a,m.b].forEach(tm=>{const k=k2(tm[0],tm[1]);pt[k]=(pt[k]||0)+1});
-    m.a.forEach(x=>m.b.forEach(y=>{const k=k2(x,y);op[k]=(op[k]||0)+1}));
-    sig.add(msig(m.a,m.b));
-  });
-  return {ids,pl,pt,op,sig,last:ms[ms.length-1]||null};
-}
+        function hist(extra) {
+          const ids = S.players.map((p) => p.id),
+            pl = {},
+            pt = {},
+            op = {},
+            sig = new Set(),
+            ms = done().concat(extra || []);
+          ids.forEach((i) => (pl[i] = 0));
+          ms.forEach((m) => {
+            [...m.a, ...m.b].forEach((i) => {
+              if (i in pl) pl[i]++;
+            });
+            [m.a, m.b].forEach((tm) => {
+              const k = k2(tm[0], tm[1]);
+              pt[k] = (pt[k] || 0) + 1;
+            });
+            m.a.forEach((x) =>
+              m.b.forEach((y) => {
+                const k = k2(x, y);
+                op[k] = (op[k] || 0) + 1;
+              }),
+            );
+            sig.add(msig(m.a, m.b));
+          });
+          return { ids, pl, pt, op, sig, last: ms[ms.length - 1] || null };
+        }
 
-/* Pairing: score every possible match (choose 4, split into 2 teams) and keep the lowest penalty. */
-function gen(avoid,extra){
-  const H=hist(extra),ids=H.ids,n=ids.length;
-  if(n<4)return null;
-  const minP=Math.min(...ids.map(i=>H.pl[i]));
-  const inLast=H.last?[...H.last.a,...H.last.b]:ids;
-  const lastSit=ids.filter(i=>!inLast.includes(i));
-  const lastT=H.last?mtype(H.last.a,H.last.b):'';
-  const cps=couples(),C=[];
-  for(let i=0;i<n;i++)for(let j=i+1;j<n;j++)for(let k=j+1;k<n;k++)for(let l=k+1;l<n;l++){
-    const p=ids[i],q=ids[j],r=ids[k],s=ids[l];
-    for(const [a,b] of [[[p,q],[r,s]],[[p,r],[q,s]],[[p,s],[q,r]]]){
-      const four=[p,q,r,s];let x=Math.random()*20;
-      four.forEach(id=>x+=(H.pl[id]-minP)*1000);          /* fair number of matches */
-      lastSit.forEach(id=>{if(!four.includes(id))x+=800}); /* nobody sits out twice in a row */
-      cps.forEach(([u,v])=>{
-        const tog=(a.includes(u)&&a.includes(v))||(b.includes(u)&&b.includes(v));
-        if(!H.pt[k2(u,v)]){if(tog)x-=1500;else if(four.includes(u)||four.includes(v))x+=5000}
-        else if(tog)x+=1e6;                                 /* couples: together once, first */
-      });
-      [a,b].forEach(tm=>{const c=H.pt[k2(tm[0],tm[1])]||0;x+=300*c+200*c*c}); /* repeated partners */
-      a.forEach(u=>b.forEach(v=>x+=40*(H.op[k2(u,v)]||0)));                  /* repeated opponents */
-      const sg=msig(a,b);
-      if(H.sig.has(sg))x+=600;
-      if(sg===avoid)x+=1e5;
-      const ty=mtype(a,b);
-      if(S.set.noMvW&&ty==='FF-MM')x+=4000;
-      if(ty===lastT)x+=25;                                  /* vary mixed / same-gender */
-      C.push({a,b,x,sg});
-    }
-  }
-  C.sort((u,v)=>u.x-v.x);
-  let pick=C[0];
-  if(avoid){const pool=C.filter(c=>c.x<=C[0].x+150&&c.sg!==avoid);if(pool.length)pick=pool[Math.floor(Math.random()*pool.length)]}
-  const a=pick.a.slice(),b=pick.b.slice();
-  if(Math.random()<.5)a.reverse();if(Math.random()<.5)b.reverse();
-  return {id:uid(),a,b,sit:ids.filter(i=>!a.includes(i)&&!b.includes(i)),sa:0,sb:0,o:[a[0],b[0],a[1],b[1]],st:'pending',t0:null,t1:null};
-}
-/* Schedule: plan matches ahead until every partner pair has played (at least 3 ahead, at most 12). */
-function covered(H){const ids=H.ids;for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)if(!H.pt[k2(ids[i],ids[j])])return false;return true}
-function fill(){
-  if(!Array.isArray(S.ses.q))S.ses.q=[];
-  const q=S.ses.q;if(S.players.length<4){q.length=0;return}
-  const c=cur(),ex=c?[c]:[];
-  while(q.length<12){
-    if(q.length>=3&&covered(hist(ex.concat(q))))break;
-    const m=gen(null,ex.concat(q));if(!m)break;m.st='plan';q.push(m);
-  }
-}
-function replan(){S.ses.q=[];fill()}
-function ensurePending(){
-  const c=cur();
-  if(!(c&&c.st==='live')){if(c)S.ses.ms.pop();const m=gen();if(m)S.ses.ms.push(m)}
-  replan();
-}
-function newSession(){unlock();S.ses={t0:null,ms:[],q:[]};const m=gen();if(m)S.ses.ms.push(m);replan();ui.confirmNew=false;ui.confirmStop=false;ui.edit=null;ui.copyText=null}
-function server(m){const tot=m.sa+m.sb;if(tot>=S.set.target)return null;const sv=S.set.serves;return {id:m.o[Math.floor(tot/sv)%4],n:tot%sv+1,of:sv}}
-function startM(){const m=cur();if(!m||m.st!=='pending')return;m.st='live';m.t0=Date.now();if(!S.ses.t0)S.ses.t0=m.t0;lock()}
-function addPt(team,d){
-  const m=cur();if(!m)return;
-  if(m.st==='pending'){if(d<0)return;startM()}
-  if(d>0&&m.sa+m.sb>=S.set.target)return;
-  if(team==='a')m.sa=Math.max(0,m.sa+d);else m.sb=Math.max(0,m.sb+d);
-  ui.confirmStop=false;
-  try{navigator.vibrate&&navigator.vibrate(12)}catch(e){}
-}
-function stopM(force){
-  const m=cur();if(!m||m.st!=='live')return;
-  if(!force&&m.sa+m.sb<S.set.target){ui.confirmStop=true;return}
-  m.st='done';m.t1=Date.now();m.nm={};[...m.a,...m.b].forEach(id=>m.nm[id]=nm(id));
-  ui.confirmStop=false;unlock();
-  if(!Array.isArray(S.ses.q))S.ses.q=[];
-  const n=S.ses.q.shift()||gen();if(n){n.st='pending';S.ses.ms.push(n)}
-  fill();
-}
-function reshuffle(){const m=cur();if(!m||m.st!=='pending')return;S.ses.ms.pop();const n=gen(msig(m.a,m.b));if(n)S.ses.ms.push(n);replan()}
-function rotServe(){const m=cur();if(!m||m.sa+m.sb>0)return;m.o.push(m.o.shift())}
-function addP(){if(S.players.length>=6)return;S.players.push({id:uid(),n:'',g:'M',c:null});S.sample=false;ensurePending()}
-function delP(id){
-  const m=cur();if(m&&m.st==='live'&&[...m.a,...m.b].includes(id)){toast(t('cantDel'));return}
-  const p=P(id);if(!p)return;if(p.c){const q=P(p.c);if(q)q.c=null}
-  S.players=S.players.filter(x=>x.id!==id);S.sample=false;ensurePending();
-}
-function setG(id,g){const p=P(id);if(p){p.g=g;S.sample=false;ensurePending()}}
-function setC(id,cid){
-  const p=P(id);if(!p)return;
-  if(p.c){const o=P(p.c);if(o)o.c=null}
-  p.c=null;
-  if(cid){const q=P(cid);if(q){if(q.c){const o2=P(q.c);if(o2)o2.c=null}q.c=id;p.c=cid}}
-  S.sample=false;ensurePending();
-}
+        /* Pairing: score every possible match (choose 4, split into 2 teams) and keep the lowest penalty. */
+        function gen(avoid, extra) {
+          const H = hist(extra),
+            ids = H.ids,
+            n = ids.length;
+          if (n < 4) return null;
+          const minP = Math.min(...ids.map((i) => H.pl[i]));
+          const inLast = H.last ? [...H.last.a, ...H.last.b] : ids;
+          const lastSit = ids.filter((i) => !inLast.includes(i));
+          const lastT = H.last ? mtype(H.last.a, H.last.b) : "";
+          const cps = couples(),
+            C = [];
+          for (let i = 0; i < n; i++)
+            for (let j = i + 1; j < n; j++)
+              for (let k = j + 1; k < n; k++)
+                for (let l = k + 1; l < n; l++) {
+                  const p = ids[i],
+                    q = ids[j],
+                    r = ids[k],
+                    s = ids[l];
+                  for (const [a, b] of [
+                    [
+                      [p, q],
+                      [r, s],
+                    ],
+                    [
+                      [p, r],
+                      [q, s],
+                    ],
+                    [
+                      [p, s],
+                      [q, r],
+                    ],
+                  ]) {
+                    const four = [p, q, r, s];
+                    let x = Math.random() * 20;
+                    four.forEach(
+                      (id) => (x += (H.pl[id] - minP) * 10000),
+                    ); /* fair number of matches */
+                    lastSit.forEach((id) => {
+                      if (!four.includes(id)) x += 10000;
+                    }); /* nobody sits out twice in a row */
+                    cps.forEach(([u, v]) => {
+                      const tog =
+                        (a.includes(u) && a.includes(v)) ||
+                        (b.includes(u) && b.includes(v));
+                      if (!H.pt[k2(u, v)]) {
+                        if (tog) x -= 1500;
+                        else if (four.includes(u) || four.includes(v))
+                          x += 5000;
+                      } else if (tog)
+                        x += 1e6; /* couples: together once, first */
+                    });
+                    [a, b].forEach((tm) => {
+                      const c = H.pt[k2(tm[0], tm[1])] || 0;
+                      x += 300 * c + 200 * c * c;
+                    }); /* repeated partners */
+                    a.forEach((u) =>
+                      b.forEach((v) => (x += 40 * (H.op[k2(u, v)] || 0))),
+                    ); /* repeated opponents */
+                    const sg = msig(a, b);
+                    if (H.sig.has(sg)) x += 600;
+                    if (sg === avoid) x += 1e5;
+                    const ty = mtype(a, b);
+                    if (S.set.noMvW && ty === "FF-MM") x += 4000;
+                    if (ty === lastT) x += 25; /* vary mixed / same-gender */
+                    C.push({ a, b, x, sg });
+                  }
+                }
+          C.sort((u, v) => u.x - v.x);
+          let pick = C[0];
+          if (avoid) {
+            const pool = C.filter((c) => c.x <= C[0].x + 150 && c.sg !== avoid);
+            if (pool.length)
+              pick = pool[Math.floor(Math.random() * pool.length)];
+          }
+          const a = pick.a.slice(),
+            b = pick.b.slice();
+          if (Math.random() < 0.5) a.reverse();
+          if (Math.random() < 0.5) b.reverse();
+          return {
+            id: uid(),
+            a,
+            b,
+            sit: ids.filter((i) => !a.includes(i) && !b.includes(i)),
+            sa: 0,
+            sb: 0,
+            o: [a[0], b[0], a[1], b[1]],
+            st: "pending",
+            t0: null,
+            t1: null,
+          };
+        }
+        /* Schedule: plan matches ahead until every partner pair has played (at least 3 ahead, at most 12). */
+        function covered(H) {
+          const ids = H.ids;
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++)
+              if (!H.pt[k2(ids[i], ids[j])]) return false;
+          return true;
+        }
+        function fill() {
+          if (!Array.isArray(S.ses.q)) S.ses.q = [];
+          const q = S.ses.q;
+          if (S.players.length < 4) {
+            q.length = 0;
+            return;
+          }
+          const c = cur(),
+            ex = c ? [c] : [];
+          while (q.length < 12) {
+            if (q.length >= 3 && covered(hist(ex.concat(q)))) break;
+            const m = gen(null, ex.concat(q));
+            if (!m) break;
+            m.st = "plan";
+            q.push(m);
+          }
+        }
+        function replan() {
+          S.ses.q = [];
+          fill();
+        }
+        function ensurePending() {
+          const c = cur();
+          if (!(c && c.st === "live")) {
+            if (c) S.ses.ms.pop();
+            const m = gen();
+            if (m) S.ses.ms.push(m);
+          }
+          replan();
+        }
+        function newSession() {
+          unlock();
+          S.ses = { t0: null, ms: [], q: [] };
+          const m = gen();
+          if (m) S.ses.ms.push(m);
+          replan();
+          ui.confirmNew = false;
+          ui.confirmStop = false;
+          ui.edit = null;
+          ui.copyText = null;
+        }
+        function server(m) {
+          const tot = m.sa + m.sb;
+          if (tot >= S.set.target) return null;
+          const sv = S.set.serves;
+          return {
+            id: m.o[Math.floor(tot / sv) % 4],
+            n: (tot % sv) + 1,
+            of: sv,
+          };
+        }
+        function startM() {
+          const m = cur();
+          if (!m || m.st !== "pending") return;
+          m.st = "live";
+          m.t0 = Date.now();
+          if (!S.ses.t0) S.ses.t0 = m.t0;
+          lock();
+        }
+        function addPt(team, d) {
+          const m = cur();
+          if (!m) return;
+          if (m.st === "pending") {
+            if (d < 0) return;
+            startM();
+          }
+          if (d > 0 && m.sa + m.sb >= S.set.target) return;
+          if (team === "a") m.sa = Math.max(0, m.sa + d);
+          else m.sb = Math.max(0, m.sb + d);
+          ui.confirmStop = false;
+          try {
+            navigator.vibrate && navigator.vibrate(12);
+          } catch (e) {}
+        }
+        function stopM(force) {
+          const m = cur();
+          if (!m || m.st !== "live") return;
+          if (!force && m.sa + m.sb < S.set.target) {
+            ui.confirmStop = true;
+            return;
+          }
+          m.st = "done";
+          m.t1 = Date.now();
+          m.nm = {};
+          [...m.a, ...m.b].forEach((id) => (m.nm[id] = nm(id)));
+          ui.confirmStop = false;
+          unlock();
+          if (!Array.isArray(S.ses.q)) S.ses.q = [];
+          const n = S.ses.q.shift() || gen();
+          if (n) {
+            n.st = "pending";
+            S.ses.ms.push(n);
+          }
+          fill();
+        }
+        function reshuffle() {
+          const m = cur();
+          if (!m || m.st !== "pending") return;
+          S.ses.ms.pop();
+          const n = gen(msig(m.a, m.b));
+          if (n) S.ses.ms.push(n);
+          replan();
+        }
+        function rotServe() {
+          const m = cur();
+          if (!m || m.sa + m.sb > 0) return;
+          m.o.push(m.o.shift());
+        }
+        function addP() {
+          if (S.players.length >= 6) return;
+          S.players.push({ id: uid(), n: "", g: "M", c: null });
+          S.sample = false;
+          ensurePending();
+        }
+        function delP(id) {
+          const m = cur();
+          if (m && m.st === "live" && [...m.a, ...m.b].includes(id)) {
+            toast(t("cantDel"));
+            return;
+          }
+          const p = P(id);
+          if (!p) return;
+          if (p.c) {
+            const q = P(p.c);
+            if (q) q.c = null;
+          }
+          S.players = S.players.filter((x) => x.id !== id);
+          S.sample = false;
+          ensurePending();
+        }
+        function setG(id, g) {
+          const p = P(id);
+          if (p) {
+            p.g = g;
+            S.sample = false;
+            ensurePending();
+          }
+        }
+        function setC(id, cid) {
+          const p = P(id);
+          if (!p) return;
+          if (p.c) {
+            const o = P(p.c);
+            if (o) o.c = null;
+          }
+          p.c = null;
+          if (cid) {
+            const q = P(cid);
+            if (q) {
+              if (q.c) {
+                const o2 = P(q.c);
+                if (o2) o2.c = null;
+              }
+              q.c = id;
+              p.c = cid;
+            }
+          }
+          S.sample = false;
+          ensurePending();
+        }
 
-let wl=null;
-async function lock(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){wl=null}}
-function unlock(){try{if(wl)wl.release()}catch(e){}wl=null}
-document.addEventListener('visibilitychange',()=>{const m=cur();if(document.visibilityState==='visible'&&m&&m.st==='live')lock()});
+        let wl = null;
+        async function lock() {
+          try {
+            if ("wakeLock" in navigator && !wl) {
+              wl = await navigator.wakeLock.request("screen");
+              wl.addEventListener("release", () => {
+                wl = null;
+              });
+            }
+          } catch (e) {
+            wl = null;
+          }
+        }
+        function unlock() {
+          try {
+            if (wl) wl.release();
+          } catch (e) {}
+          wl = null;
+        }
+        document.addEventListener("visibilitychange", () => {
+          const m = cur();
+          if (document.visibilityState === "visible" && m && m.st === "live")
+            lock();
+        });
 
-function courtLeft(){return S.set.court*60000-(S.ses.t0?Date.now()-S.ses.t0:0)}
-function fitN(){
-  const D=done().filter(m=>m.t0&&m.t1);if(!D.length||!S.ses.t0)return '—';
-  const avg=D.length>1?(D[D.length-1].t1-D[0].t0)/D.length:D[0].t1-D[0].t0;
-  if(avg<60000)return '—';
-  const m=cur();let left=courtLeft();
-  if(m&&m.st==='live')left-=Math.max(0,avg-(Date.now()-m.t0));
-  return '~'+Math.max(0,Math.floor(left/avg));
-}
-function pairsTxt(){
-  const H=hist(),ids=H.ids;let tot=0,got=0;
-  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){tot++;if(H.pt[k2(ids[i],ids[j])])got++}
-  return {got,tot};
-}
-function table(){
-  const R={};
-  done().forEach(m=>{
-    const add=(ids,f,a)=>ids.forEach(id=>{const r=R[id]||(R[id]={id,n:nmM(m,id),m:0,f:0,a:0});r.m++;r.f+=f;r.a+=a});
-    add(m.a,m.sa,m.sb);add(m.b,m.sb,m.sa);
-  });
-  S.players.forEach(p=>{if(!R[p.id])R[p.id]={id:p.id,n:nm(p.id),m:0,f:0,a:0};else R[p.id].n=nm(p.id)});
-  const rows=Object.values(R);rows.forEach(r=>r.avg=r.m?r.f/r.m:0);
-  const dd=(x,y)=>(y.f-y.a)-(x.f-x.a);
-  rows.sort(S.sort==='avg'?(x,y)=>y.avg-x.avg||dd(x,y):(x,y)=>y.f-x.f||dd(x,y));
-  return rows;
-}
-function summary(){
-  const d=new Date().toLocaleDateString(S.lang==='ro'?'ro-RO':'en-GB',{day:'numeric',month:'long',year:'numeric'});
-  let s=t('sumTitle',{d})+'\n\n';
-  table().forEach((r,i)=>{s+=`${i+1}. ${r.n}: ${r.f} ${t('ptsW')} (${r.m} ${t('mW')})\n`});
-  s+='\n'+t('history')+':\n';
-  done().forEach((m,i)=>{s+=`${i+1}. ${nmM(m,m.a[0])} & ${nmM(m,m.a[1])} ${m.sa}–${m.sb} ${nmM(m,m.b[0])} & ${nmM(m,m.b[1])}\n`});
-  return s;
-}
+        function courtLeft() {
+          return S.set.court * 60000 - (S.ses.t0 ? Date.now() - S.ses.t0 : 0);
+        }
+        function fitN() {
+          const D = done().filter((m) => m.t0 && m.t1);
+          if (!D.length || !S.ses.t0) return "—";
+          const avg =
+            D.length > 1
+              ? (D[D.length - 1].t1 - D[0].t0) / D.length
+              : D[0].t1 - D[0].t0;
+          if (avg < 60000) return "—";
+          const m = cur();
+          let left = courtLeft();
+          if (m && m.st === "live")
+            left -= Math.max(0, avg - (Date.now() - m.t0));
+          return "~" + Math.max(0, Math.floor(left / avg));
+        }
+        function pairsTxt() {
+          const H = hist(),
+            ids = H.ids;
+          let tot = 0,
+            got = 0;
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++) {
+              tot++;
+              if (H.pt[k2(ids[i], ids[j])]) got++;
+            }
+          return { got, tot };
+        }
+        function table() {
+          const R = {};
+          done().forEach((m) => {
+            const add = (ids, f, a) =>
+              ids.forEach((id) => {
+                const r =
+                  R[id] || (R[id] = { id, n: nmM(m, id), m: 0, f: 0, a: 0 });
+                r.m++;
+                r.f += f;
+                r.a += a;
+              });
+            add(m.a, m.sa, m.sb);
+            add(m.b, m.sb, m.sa);
+          });
+          S.players.forEach((p) => {
+            if (!R[p.id]) R[p.id] = { id: p.id, n: nm(p.id), m: 0, f: 0, a: 0 };
+            else R[p.id].n = nm(p.id);
+          });
+          const rows = Object.values(R);
+          rows.forEach((r) => (r.avg = r.m ? r.f / r.m : 0));
+          const dd = (x, y) => y.f - y.a - (x.f - x.a);
+          rows.sort(
+            S.sort === "avg"
+              ? (x, y) => y.avg - x.avg || dd(x, y)
+              : (x, y) => y.f - x.f || dd(x, y),
+          );
+          return rows;
+        }
+        function summary() {
+          const d = new Date().toLocaleDateString(
+            S.lang === "ro" ? "ro-RO" : "en-GB",
+            { day: "numeric", month: "long", year: "numeric" },
+          );
+          let s = t("sumTitle", { d }) + "\n\n";
+          table().forEach((r, i) => {
+            s += `${i + 1}. ${r.n}: ${r.f} ${t("ptsW")} (${r.m} ${t("mW")})\n`;
+          });
+          s += "\n" + t("history") + ":\n";
+          done().forEach((m, i) => {
+            s += `${i + 1}. ${nmM(m, m.a[0])} & ${nmM(m, m.a[1])} ${m.sa}–${m.sb} ${nmM(m, m.b[0])} & ${nmM(m, m.b[1])}\n`;
+          });
+          return s;
+        }
 
-const BALL='<svg class="ball" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#d6ec2f" stroke="rgba(0,0,0,.4)"/><path d="M3.4 3.6c2.8 2 2.8 6.8 0 8.8M12.6 3.6c-2.8 2-2.8 6.8 0 8.8" fill="none" stroke="#fff" stroke-width="1.3"/></svg>';
-const ICON={
-match:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/>',
-players:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.4.1 4 1.5 4.5 4"/>',
-standings:'<path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/>',
-sched:'<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
-sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
-moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
-rules:'<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h6"/>'};
+        const BALL =
+          '<svg class="ball" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#d6ec2f" stroke="rgba(0,0,0,.4)"/><path d="M3.4 3.6c2.8 2 2.8 6.8 0 8.8M12.6 3.6c-2.8 2-2.8 6.8 0 8.8" fill="none" stroke="#fff" stroke-width="1.3"/></svg>';
+        const ICON = {
+          match:
+            '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M12 5v14M7 10v4M17 10v4"/>',
+          players:
+            '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.3 3-5 6-5s5.4 1.7 6 5"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14c2.4.1 4 1.5 4.5 4"/>',
+          standings: '<path d="M5 20V11M12 20V5M19 20v-6M3 20h18"/>',
+          sched:
+            '<path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1.3"/><circle cx="4.5" cy="12" r="1.3"/><circle cx="4.5" cy="18" r="1.3"/>',
+          sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2.5 12h2M19.5 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+          moon: '<path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/>',
+          rules:
+            '<path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 9h6M9 13h6"/>',
+        };
 
-function vMatch(){
-  if(S.players.length<4)return `<div class="empty"><p>${t('needPlayers')}</p><button class="btn pri" data-act="tab" data-v="players">${t('goPlayers')}</button></div>`;
-  if(!cur())ensurePending();
-  const m=cur();if(!m)return '';
-  const D=done(),sv=server(m),tot=m.sa+m.sb,tg=S.set.target,full=tot>=tg,H=hist(),pc=pairsTxt(),cl=courtLeft();
-  const isCouple=tm=>{const p=P(tm[0]);return p&&p.c===tm[1]&&!H.pt[k2(tm[0],tm[1])]};
-  const side=(tm,team,sc)=>`<div class="side ${team}">
-    <button class="tap" data-act="pt" data-team="${team}" ${full?'aria-disabled="true"':''} aria-label="${esc(t('addPt'))}: ${esc(nm(tm[0]))} & ${esc(nm(tm[1]))}">
-      <span class="nms">${tm.map(id=>`<span class="nm">${sv&&sv.id===id?BALL:''}${esc(nm(id))}${sv&&sv.id===id?`<small class="svn">${sv.n}/${sv.of}</small>`:''}</span>`).join('')}</span>
+        function vMatch() {
+          if (S.players.length < 4)
+            return `<div class="empty"><p>${t("needPlayers")}</p><button class="btn pri" data-act="tab" data-v="players">${t("goPlayers")}</button></div>`;
+          if (!cur()) ensurePending();
+          const m = cur();
+          if (!m) return "";
+          const D = done(),
+            sv = server(m),
+            tot = m.sa + m.sb,
+            tg = S.set.target,
+            full = tot >= tg,
+            H = hist(),
+            pc = pairsTxt(),
+            cl = courtLeft();
+          const isCouple = (tm) => {
+            const p = P(tm[0]);
+            return p && p.c === tm[1] && !H.pt[k2(tm[0], tm[1])];
+          };
+          const side = (tm, team, sc) => `<div class="side ${team}">
+    <button class="tap" data-act="pt" data-team="${team}" ${full ? 'aria-disabled="true"' : ""} aria-label="${esc(t("addPt"))}: ${esc(nm(tm[0]))} & ${esc(nm(tm[1]))}">
+      <span class="nms">${tm.map((id) => `<span class="nm">${sv && sv.id === id ? BALL : ""}${esc(nm(id))}${sv && sv.id === id ? `<small class="svn">${sv.n}/${sv.of}</small>` : ""}</span>`).join("")}</span>
       <span class="sc">${sc}</span>
-      ${isCouple(tm)?`<span class="tag">${t('coupleTag')}</span>`:''}
+      ${isCouple(tm) ? `<span class="tag">${t("coupleTag")}</span>` : ""}
     </button>
-    <button class="minus" data-act="minus" data-team="${team}" aria-label="${esc(t('minus'))}" ${sc===0||m.st!=='live'?'disabled':''}>−1</button>
+    <button class="minus" data-act="minus" data-team="${team}" aria-label="${esc(t("minus"))}" ${sc === 0 || m.st !== "live" ? "disabled" : ""}>−1</button>
   </div>`;
-  let ctl='';
-  if(m.st==='pending'){
-    ctl=`<button class="btn go xl" data-act="start">${t('start')}</button>
-    <div class="btns"><button class="btn sec" data-act="reshuffle"><span class="lf">${t('reshuffle')}</span><span class="sh">${t('reshuffleS')}</span></button><button class="btn sec" data-act="rot"><span class="lf">${t('rot')}</span><span class="sh">${t('rotS')}</span></button></div>
-    <p class="note">${t('tapHint')}</p>`;
-  }else if(ui.confirmStop){
-    ctl=`<div class="confirm"><p>${t('confirmStop',{n:tot,t:tg})}</p><div class="btns"><button class="btn stop" data-act="stopYes">${t('yes')}</button><button class="btn sec" data-act="stopNo">${t('no')}</button></div></div>`;
-  }else{
-    ctl=`${full?`<p class="done16">${t('done16',{n:tg})}</p>`:''}
-    <button class="btn stop xl${full?' pulse':''}" data-act="stop">${t('stop')}</button>
-    ${tot===0?`<button class="btn sec" data-act="rot"><span class="lf">${t('rot')}</span><span class="sh">${t('rotS')}</span></button>`:''}`;
-  }
-  const lastM=D[D.length-1],nx=(S.ses.q||[])[0];
-  return `<div class="mv"><div class="info">
-    <div><span class="lab" id="ctl">${cl<0?t('overTime'):t('courtLeft')}</span><b class="ctv ${cl<0?'over':''}">${fmt(Math.abs(cl))}</b></div>
-    <div><span class="lab">${t('played')}</span><b>${D.length}</b></div>
-    <div><span class="lab">${t('pairs')}</span><b>${pc.got}/${pc.tot}</b></div>
-    <div><span class="lab">${t('fit')}</span><b class="fitv">${fitN()}</b></div>
+          let ctl = "";
+          if (m.st === "pending") {
+            ctl = `<button class="btn go xl" data-act="start">${t("start")}</button>
+    <div class="btns"><button class="btn sec" data-act="reshuffle"><span class="lf">${t("reshuffle")}</span><span class="sh">${t("reshuffleS")}</span></button><button class="btn sec" data-act="rot"><span class="lf">${t("rot")}</span><span class="sh">${t("rotS")}</span></button></div>
+    <p class="note">${t("tapHint")}</p>`;
+          } else if (ui.confirmStop) {
+            ctl = `<div class="confirm"><p>${t("confirmStop", { n: tot, t: tg })}</p><div class="btns"><button class="btn stop" data-act="stopYes">${t("yes")}</button><button class="btn sec" data-act="stopNo">${t("no")}</button></div></div>`;
+          } else {
+            ctl = `${full ? `<p class="done16">${t("done16", { n: tg })}</p>` : ""}
+    <button class="btn stop xl${full ? " pulse" : ""}" data-act="stop">${t("stop")}</button>
+    ${tot === 0 ? `<button class="btn sec" data-act="rot"><span class="lf">${t("rot")}</span><span class="sh">${t("rotS")}</span></button>` : ""}`;
+          }
+          const lastM = D[D.length - 1],
+            nx = (S.ses.q || [])[0];
+          return `<div class="mv"><div class="info">
+    <div><span class="lab" id="ctl">${cl < 0 ? t("overTime") : t("courtLeft")}</span><b class="ctv ${cl < 0 ? "over" : ""}">${fmt(Math.abs(cl))}</b></div>
+    <div><span class="lab">${t("played")}</span><b>${D.length}</b></div>
+    <div><span class="lab">${t("pairs")}</span><b>${pc.got}/${pc.tot}</b></div>
+    <div><span class="lab">${t("fit")}</span><b class="fitv">${fitN()}</b></div>
   </div>
-  ${!S.ses.t0?`<p class="clk"><span>${t('clockNote')}</span><button class="lk" data-act="clock">${t('clockNow')}</button></p>`:''}
-  ${S.sample?`<p class="note" style="margin:0 0 8px">${t('sample')}</p>`:''}
-  <div class="mh"><h1>${t('matchN',{n:D.length+1})}</h1><span>${m.st==='live'?t('live'):t('pending')}</span></div>
-  <div class="board">${side(m.a,'a',m.sa)}${side(m.b,'b',m.sb)}</div>
+  ${!S.ses.t0 ? `<p class="clk"><span>${t("clockNote")}</span><button class="lk" data-act="clock">${t("clockNow")}</button></p>` : ""}
+  ${S.sample ? `<p class="note" style="margin:0 0 8px">${t("sample")}</p>` : ""}
+  <div class="mh"><h1>${t("matchN", { n: D.length + 1 })}</h1><span>${m.st === "live" ? t("live") : t("pending")}</span></div>
+  <div class="board">${side(m.a, "a", m.sa)}${side(m.b, "b", m.sb)}</div>
   <div class="strip">
-    <div class="${full?'fullp':''}"><span class="lab">${t('points')}</span><b class="big">${tot}<small>/${tg}</small></b></div>
-    <div><span class="lab">${t('time')}</span><b class="big" id="mt">${fmt(m.t0?Date.now()-m.t0:0)}</b></div>
-    <div><span class="lab">${t('serving')}</span><b class="srv">${sv?BALL+esc(nm(sv.id))+` <small>${sv.n}/${sv.of}</small>`:'—'}</b></div>
+    <div class="${full ? "fullp" : ""}"><span class="lab">${t("points")}</span><b class="big">${tot}<small>/${tg}</small></b></div>
+    <div><span class="lab">${t("time")}</span><b class="big" id="mt">${fmt(m.t0 ? Date.now() - m.t0 : 0)}</b></div>
+    <div><span class="lab">${t("serving")}</span><b class="srv">${sv ? BALL + esc(nm(sv.id)) + ` <small>${sv.n}/${sv.of}</small>` : "—"}</b></div>
   </div>
-  <p class="cl"><span>${t('courtShort')} <b class="ctv cmp ${cl<0?'over':''}">${cl<0?'+':''}${fmt(Math.abs(cl))}</b></span><span>${t('fit')} <b class="fitv">${fitN()}</b></span></p>
-  ${m.sit.length?`<p class="sit"><span class="lab">${t('sitting')}</span>${m.sit.map(id=>`<span class="chip">${esc(nm(id))}</span>`).join('')}</p>`:''}
+  <p class="cl"><span>${t("courtShort")} <b class="ctv cmp ${cl < 0 ? "over" : ""}">${cl < 0 ? "+" : ""}${fmt(Math.abs(cl))}</b></span><span>${t("fit")} <b class="fitv">${fitN()}</b></span></p>
+  ${m.sit.length ? `<p class="sit"><span class="lab">${t("sitting")}</span>${m.sit.map((id) => `<span class="chip">${esc(nm(id))}</span>`).join("")}</p>` : ""}
   <div class="ctl">${ctl}</div>
-  ${nx?`<p class="note">${t('afterThis')}: <span class="ta-a">${esc(nm(nx.a[0])+' & '+nm(nx.a[1]))}</span> <span class="vs">vs</span> <span class="ta-b">${esc(nm(nx.b[0])+' & '+nm(nx.b[1]))}</span></p>`:''}
-  ${lastM?`<p class="note">${t('last',{a:esc(nmM(lastM,lastM.a[0])+' & '+nmM(lastM,lastM.a[1])),sa:lastM.sa,sb:lastM.sb,b:esc(nmM(lastM,lastM.b[0])+' & '+nmM(lastM,lastM.b[1])),t:fmt(lastM.t1-lastM.t0)})}</p>`:''}
-  ${pc.tot&&pc.got===pc.tot?`<p class="note">${t('allPairs')}</p>`:''}</div>`;
-}
+  ${nx ? `<p class="note">${t("afterThis")}: <span class="ta-a">${esc(nm(nx.a[0]) + " & " + nm(nx.a[1]))}</span> <span class="vs">vs</span> <span class="ta-b">${esc(nm(nx.b[0]) + " & " + nm(nx.b[1]))}</span></p>` : ""}
+  ${lastM ? `<p class="note">${t("last", { a: esc(nmM(lastM, lastM.a[0]) + " & " + nmM(lastM, lastM.a[1])), sa: lastM.sa, sb: lastM.sb, b: esc(nmM(lastM, lastM.b[0]) + " & " + nmM(lastM, lastM.b[1])), t: fmt(lastM.t1 - lastM.t0) })}</p>` : ""}
+  ${pc.tot && pc.got === pc.tot ? `<p class="note">${t("allPairs")}</p>` : ""}</div>`;
+        }
 
-function vPlayers(){
-  const seg=(act,vals,curV,lab)=>`<div class="seg" role="group">${vals.map(v=>`<button data-act="${act}" data-v="${v}" aria-pressed="${curV===v}">${lab?lab(v):v}</button>`).join('')}</div>`;
-  return `<section class="card"><h2>${t('settings')}</h2>
-    <div class="row"><span>${t('courtTime')}</span><div class="step"><button data-act="court" data-v="-5" aria-label="−5 ${t('min')}">−</button><b>${S.set.court} ${t('min')}</b><button data-act="court" data-v="5" aria-label="+5 ${t('min')}">+</button></div></div>
-    <div class="row"><span>${t('target')}</span>${seg('target',[16,24,32],S.set.target)}</div>
-    <div class="row"><span>${t('serves')}</span>${seg('serves',[2,4],S.set.serves)}</div>
-    <label class="row chk"><span>${t('noMvW')}</span><input type="checkbox" data-act="nomvw" ${S.set.noMvW?'checked':''}></label>
+        function vPlayers() {
+          const seg = (act, vals, curV, lab) =>
+            `<div class="seg" role="group">${vals.map((v) => `<button data-act="${act}" data-v="${v}" aria-pressed="${curV === v}">${lab ? lab(v) : v}</button>`).join("")}</div>`;
+          return `<section class="card"><h2>${t("settings")}</h2>
+    <div class="row"><span>${t("courtTime")}</span><div class="step"><button data-act="court" data-v="-5" aria-label="−5 ${t("min")}">−</button><b>${S.set.court} ${t("min")}</b><button data-act="court" data-v="5" aria-label="+5 ${t("min")}">+</button></div></div>
+    <div class="row"><span>${t("target")}</span>${seg("target", [16, 24, 32], S.set.target)}</div>
+    <div class="row"><span>${t("serves")}</span>${seg("serves", [2, 4], S.set.serves)}</div>
+    <label class="row chk"><span>${t("noMvW")}</span><input type="checkbox" data-act="nomvw" ${S.set.noMvW ? "checked" : ""}></label>
   </section>
-  <section class="card"><h2>${t('players')} <small>${S.players.length}/6</small></h2>
-    ${S.sample?`<p class="note" style="margin:0 0 10px">${t('sample')}</p>`:''}
-    <ul class="pl">${S.players.map((p,i)=>`<li class="pr">
-      <input class="in" id="n-${p.id}" data-f="n" data-id="${p.id}" value="${esc(p.n)}" placeholder="${t('name')} ${i+1}" aria-label="${t('name')} ${i+1}" maxlength="24" autocomplete="off">
-      <div class="seg g" role="group">${['M','F'].map(g=>`<button data-act="g" data-id="${p.id}" data-v="${g}" aria-pressed="${p.g===g}" aria-label="${g==='M'?t('man'):t('woman')}">${g==='M'?t('male'):t('female')}</button>`).join('')}</div>
-      <select data-act="c" data-id="${p.id}" aria-label="${t('couple')}"><option value="">${t('none')}</option>${S.players.filter(q=>q.id!==p.id).map(q=>`<option value="${q.id}" ${p.c===q.id?'selected':''}>${t('couple')} ${esc(q.n.trim()||'?')}</option>`).join('')}</select>
-      <button class="x" data-act="del" data-id="${p.id}" aria-label="${t('remove')}">×</button>
-    </li>`).join('')}</ul>
-    <button class="btn sec wide" data-act="add" ${S.players.length>=6?'disabled':''}>+ ${t('add')}</button>
-    <p class="note">${t('maxNote')}</p>
+  <section class="card"><h2>${t("players")} <small>${S.players.length}/6</small></h2>
+    ${S.sample ? `<p class="note" style="margin:0 0 10px">${t("sample")}</p>` : ""}
+    <ul class="pl">${S.players
+      .map(
+        (p, i) => `<li class="pr">
+      <input class="in" id="n-${p.id}" data-f="n" data-id="${p.id}" value="${esc(p.n)}" placeholder="${t("name")} ${i + 1}" aria-label="${t("name")} ${i + 1}" maxlength="24" autocomplete="off">
+      <div class="seg g" role="group">${["M", "F"].map((g) => `<button data-act="g" data-id="${p.id}" data-v="${g}" aria-pressed="${p.g === g}" aria-label="${g === "M" ? t("man") : t("woman")}">${g === "M" ? t("male") : t("female")}</button>`).join("")}</div>
+      <select data-act="c" data-id="${p.id}" aria-label="${t("couple")}"><option value="">${t("none")}</option>${S.players
+        .filter((q) => q.id !== p.id)
+        .map(
+          (q) =>
+            `<option value="${q.id}" ${p.c === q.id ? "selected" : ""}>${t("couple")} ${esc(q.n.trim() || "?")}</option>`,
+        )
+        .join("")}</select>
+      <button class="x" data-act="del" data-id="${p.id}" aria-label="${t("remove")}">×</button>
+    </li>`,
+      )
+      .join("")}</ul>
+    <button class="btn sec wide" data-act="add" ${S.players.length >= 6 ? "disabled" : ""}>+ ${t("add")}</button>
+    <p class="note">${t("maxNote")}</p>
   </section>
-  <section class="card"><h2>${t('newSession')}</h2><p class="note" style="margin-top:0">${t('newHint')}</p>
-    ${ui.confirmNew?`<div class="confirm" style="margin-top:10px"><p>${t('confirmNew')}</p><div class="btns"><button class="btn stop" data-act="newYes">${t('confirmYes')}</button><button class="btn sec" data-act="newNo">${t('cancel')}</button></div></div>`:`<button class="btn pri wide" data-act="new">${t('newSession')}</button>`}
+  <section class="card"><h2>${t("newSession")}</h2><p class="note" style="margin-top:0">${t("newHint")}</p>
+    ${ui.confirmNew ? `<div class="confirm" style="margin-top:10px"><p>${t("confirmNew")}</p><div class="btns"><button class="btn stop" data-act="newYes">${t("confirmYes")}</button><button class="btn sec" data-act="newNo">${t("cancel")}</button></div></div>` : `<button class="btn pri wide" data-act="new">${t("newSession")}</button>`}
   </section>`;
-}
+        }
 
-function vStand(){
-  const rows=table(),D=done();
-  return `<section class="card"><div class="hrow"><h2>${t('standings')}</h2>
-    <div class="seg" role="group"><button data-act="sort" data-v="pts" aria-pressed="${S.sort!=='avg'}">${t('sortTotal')}</button><button data-act="sort" data-v="avg" aria-pressed="${S.sort==='avg'}">${t('sortAvg')}</button></div></div>
-    <table class="st"><thead><tr><th>#</th><th class="l">${t('player')}</th><th>${t('mp')}</th><th>${t('pts')}</th><th>${t('diff')}</th><th>${t('avg')}</th></tr></thead>
-    <tbody>${rows.map((r,i)=>`<tr><td>${i+1}</td><td class="l">${esc(r.n)}</td><td>${r.m}</td><td>${r.f}</td><td>${r.f-r.a>0?'+'+(r.f-r.a):r.f-r.a<0?'−'+(r.a-r.f):0}</td><td>${r.avg.toFixed(1)}</td></tr>`).join('')}</tbody></table>
+        function vStand() {
+          const rows = table(),
+            D = done();
+          return `<section class="card"><div class="hrow"><h2>${t("standings")}</h2>
+    <div class="seg" role="group"><button data-act="sort" data-v="pts" aria-pressed="${S.sort !== "avg"}">${t("sortTotal")}</button><button data-act="sort" data-v="avg" aria-pressed="${S.sort === "avg"}">${t("sortAvg")}</button></div></div>
+    <table class="st"><thead><tr><th>#</th><th class="l">${t("player")}</th><th>${t("mp")}</th><th>${t("pts")}</th><th>${t("diff")}</th><th>${t("avg")}</th></tr></thead>
+    <tbody>${rows.map((r, i) => `<tr><td>${i + 1}</td><td class="l">${esc(r.n)}</td><td>${r.m}</td><td>${r.f}</td><td>${r.f - r.a > 0 ? "+" + (r.f - r.a) : r.f - r.a < 0 ? "−" + (r.a - r.f) : 0}</td><td>${r.avg.toFixed(1)}</td></tr>`).join("")}</tbody></table>
   </section>
-  <section class="card"><h2>${t('history')}</h2>
-    ${D.length?`<ul class="hl">${D.map((m,i)=>{
-      const A=esc(nmM(m,m.a[0])+' & '+nmM(m,m.a[1])),B=esc(nmM(m,m.b[0])+' & '+nmM(m,m.b[1]));
-      if(ui.edit===m.id)return `<li class="hi"><span class="no">${i+1}</span><div class="ed">
+  <section class="card"><h2>${t("history")}</h2>
+    ${
+      D.length
+        ? `<ul class="hl">${D.map((m, i) => {
+            const A = esc(nmM(m, m.a[0]) + " & " + nmM(m, m.a[1])),
+              B = esc(nmM(m, m.b[0]) + " & " + nmM(m, m.b[1]));
+            if (ui.edit === m.id)
+              return `<li class="hi"><span class="no">${i + 1}</span><div class="ed">
         <label class="ta-a">${A} <input type="number" min="0" inputmode="numeric" id="ea-${m.id}" value="${m.sa}"></label>
         <label class="ta-b">${B} <input type="number" min="0" inputmode="numeric" id="eb-${m.id}" value="${m.sb}"></label></div>
-        <span class="ed"><button class="lk" data-act="editSave" data-id="${m.id}">${t('save')}</button><button class="lk" data-act="editNo">${t('cancel')}</button></span></li>`;
-      return `<li class="hi"><span class="no">${i+1}</span><div><span class="ta-a">${A}</span><b class="res">${m.sa}–${m.sb}</b><span class="ta-b">${B}</span><span class="du">${fmt(m.t1-m.t0)}</span></div><button class="lk" data-act="edit" data-id="${m.id}">${t('edit')}</button></li>`;
-    }).join('')}</ul>`:`<p class="note" style="margin:0">${t('noMatches')}</p>`}
+        <span class="ed"><button class="lk" data-act="editSave" data-id="${m.id}">${t("save")}</button><button class="lk" data-act="editNo">${t("cancel")}</button></span></li>`;
+            return `<li class="hi"><span class="no">${i + 1}</span><div><span class="ta-a">${A}</span><b class="res">${m.sa}–${m.sb}</b><span class="ta-b">${B}</span><span class="du">${fmt(m.t1 - m.t0)}</span></div><button class="lk" data-act="edit" data-id="${m.id}">${t("edit")}</button></li>`;
+          }).join("")}</ul>`
+        : `<p class="note" style="margin:0">${t("noMatches")}</p>`
+    }
   </section>
-  <section class="card"><button class="btn pri wide" style="margin-top:0" data-act="copy" ${D.length?'':'disabled'}>${t('copy')}</button>
-    ${ui.copyText?`<textarea class="ta" readonly aria-label="${t('copy')}">${esc(ui.copyText)}</textarea>`:''}
+  <section class="card"><button class="btn pri wide" style="margin-top:0" data-act="copy" ${D.length ? "" : "disabled"}>${t("copy")}</button>
+    ${ui.copyText ? `<textarea class="ta" readonly aria-label="${t("copy")}">${esc(ui.copyText)}</textarea>` : ""}
   </section>`;
-}
+        }
 
-function vSched(){
-  const D=done(),c=cur(),Q=S.ses.q||[],ids=S.players.map(p=>p.id);
-  const all=[...D.map(m=>({m,k:'done'})),...(c?[{m:c,k:c.st}]:[]),...Q.map(m=>({m,k:'plan'}))];
-  const need=new Set();for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++)need.add(k2(ids[i],ids[j]));
-  const seen=new Set();let fullAt=-1;
-  all.forEach((x,i)=>{[x.m.a,x.m.b].forEach(tm=>{const k=k2(tm[0],tm[1]);if(need.has(k))seen.add(k)});if(fullAt<0&&need.size&&seen.size===need.size)fullAt=i});
-  const team=(m,tm,cls)=>`<span class="${cls}">${esc(nmM(m,tm[0]))} & ${esc(nmM(m,tm[1]))}</span>`;
-  const items=all.map((x,i)=>{const m=x.m;
-    const mid=x.k==='done'?`<b class="res">${m.sa}–${m.sb}</b>`:`<span class="vs">vs</span>`;
-    const badge=x.k==='live'?`<span class="now">${t('nowPlaying')}</span>`:x.k==='pending'?`<span class="now">${t('upNext')}</span>`:'';
-    const sit=m.sit&&m.sit.length?`<span class="du">${t('sitting')} ${m.sit.map(id=>esc(nmM(m,id))).join(', ')}</span>`:'';
-    return `<li class="hi sch ${x.k}"><span class="no">${i+1}</span><div>${badge}${team(m,m.a,'ta-a')}${mid}${team(m,m.b,'ta-b')}${sit}</div></li>`+
-      (i===fullAt?`<li class="div">${t('roundDone')}</li>`:'');
-  }).join('');
-  const H=hist(),HP=hist([...(c?[c]:[]),...Q]);
-  const chips=[];
-  for(let i=0;i<ids.length;i++)for(let j=i+1;j<ids.length;j++){
-    const k=k2(ids[i],ids[j]),pl=H.pt[k]||0,pn=(HP.pt[k]||0)-pl;
-    chips.push(`<span class="pc ${pl?'cp-d':pn?'cp-p':'cp-n'}">${esc(nm(ids[i]))} & ${esc(nm(ids[j]))}${pl?`<small>×${pl}</small>`:''}</span>`);
-  }
-  if(S.players.length<4)return `<div class="empty"><p>${t('needPlayers')}</p><button class="btn pri" data-act="tab" data-v="players">${t('goPlayers')}</button></div>`;
-  return `<section class="card"><h2>${t('tabSched')}</h2>
+        function vSched() {
+          const D = done(),
+            c = cur(),
+            Q = S.ses.q || [],
+            ids = S.players.map((p) => p.id);
+          const all = [
+            ...D.map((m) => ({ m, k: "done" })),
+            ...(c ? [{ m: c, k: c.st }] : []),
+            ...Q.map((m) => ({ m, k: "plan" })),
+          ];
+          const need = new Set();
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++)
+              need.add(k2(ids[i], ids[j]));
+          const seen = new Set();
+          let fullAt = -1;
+          all.forEach((x, i) => {
+            [x.m.a, x.m.b].forEach((tm) => {
+              const k = k2(tm[0], tm[1]);
+              if (need.has(k)) seen.add(k);
+            });
+            if (fullAt < 0 && need.size && seen.size === need.size) fullAt = i;
+          });
+          const team = (m, tm, cls) =>
+            `<span class="${cls}">${esc(nmM(m, tm[0]))} & ${esc(nmM(m, tm[1]))}</span>`;
+          const items = all
+            .map((x, i) => {
+              const m = x.m;
+              const mid =
+                x.k === "done"
+                  ? `<b class="res">${m.sa}–${m.sb}</b>`
+                  : `<span class="vs">vs</span>`;
+              const badge =
+                x.k === "live"
+                  ? `<span class="now">${t("nowPlaying")}</span>`
+                  : x.k === "pending"
+                    ? `<span class="now">${t("upNext")}</span>`
+                    : "";
+              const sit =
+                m.sit && m.sit.length
+                  ? `<span class="du">${t("sitting")} ${m.sit.map((id) => esc(nmM(m, id))).join(", ")}</span>`
+                  : "";
+              return (
+                `<li class="hi sch ${x.k}"><span class="no">${i + 1}</span><div>${badge}${team(m, m.a, "ta-a")}${mid}${team(m, m.b, "ta-b")}${sit}</div></li>` +
+                (i === fullAt ? `<li class="div">${t("roundDone")}</li>` : "")
+              );
+            })
+            .join("");
+          const H = hist(),
+            HP = hist([...(c ? [c] : []), ...Q]);
+          const chips = [];
+          for (let i = 0; i < ids.length; i++)
+            for (let j = i + 1; j < ids.length; j++) {
+              const k = k2(ids[i], ids[j]),
+                pl = H.pt[k] || 0,
+                pn = (HP.pt[k] || 0) - pl;
+              chips.push(
+                `<span class="pc ${pl ? "cp-d" : pn ? "cp-p" : "cp-n"}">${esc(nm(ids[i]))} & ${esc(nm(ids[j]))}${pl ? `<small>×${pl}</small>` : ""}</span>`,
+              );
+            }
+          if (S.players.length < 4)
+            return `<div class="empty"><p>${t("needPlayers")}</p><button class="btn pri" data-act="tab" data-v="players">${t("goPlayers")}</button></div>`;
+          return `<section class="card"><h2>${t("tabSched")}</h2>
     <ul class="hl">${items}</ul>
-    <button class="btn sec wide" data-act="replan">${t('replan')}</button>
-    <p class="note">${t('schedNote')}</p>
+    <button class="btn sec wide" data-act="replan">${t("replan")}</button>
+    <p class="note">${t("schedNote")}</p>
   </section>
-  <section class="card"><h2>${t('pairsT')} <small>${H.ids.length?pairsTxt().got+'/'+pairsTxt().tot:''}</small></h2>
-    <p class="leg"><span><i style="background:var(--ink)"></i>${t('legPlayed')}</span><span><i style="border:2px solid var(--ink)"></i>${t('legPlanned')}</span><span><i style="border:2px dashed var(--mut)"></i>${t('legNot')}</span></p>
-    <div class="chips">${chips.join('')}</div>
+  <section class="card"><h2>${t("pairsT")} <small>${H.ids.length ? pairsTxt().got + "/" + pairsTxt().tot : ""}</small></h2>
+    <p class="leg"><span><i style="background:var(--ink)"></i>${t("legPlayed")}</span><span><i style="border:2px solid var(--ink)"></i>${t("legPlanned")}</span><span><i style="border:2px dashed var(--mut)"></i>${t("legNot")}</span></p>
+    <div class="chips">${chips.join("")}</div>
   </section>`;
-}
+        }
 
-/* Rules figures: drawn as SVG, labels translated */
-function courtBase(ox,oy,pid){
-  const net=ox+200,s1=ox+61,s2=ox+339;
-  return `<defs><pattern id="${pid}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="currentColor" stroke-width=".8" opacity=".55"/></pattern></defs>
+        /* Rules figures: drawn as SVG, labels translated */
+        function courtBase(ox, oy, pid) {
+          const net = ox + 200,
+            s1 = ox + 61,
+            s2 = ox + 339;
+          return `<defs><pattern id="${pid}" width="6" height="6" patternUnits="userSpaceOnUse"><path d="M0 0L6 6M6 0L0 6" stroke="currentColor" stroke-width=".8" opacity=".55"/></pattern></defs>
   <rect x="${ox}" y="${oy}" width="400" height="200" fill="var(--a)"/>
-  <g stroke="#fff" stroke-width="2.5" fill="none"><rect x="${ox}" y="${oy}" width="400" height="200"/><path d="M${s1} ${oy}V${oy+200}M${s2} ${oy}V${oy+200}M${s1} ${oy+100}H${s2}"/></g>
-  <rect class="gl" x="${ox-9}" y="${oy-9}" width="9" height="218"/><rect class="gl" x="${ox+400}" y="${oy-9}" width="9" height="218"/>
-  ${[oy-9,oy+200].map(y=>`<rect class="gl" x="${ox}" y="${y}" width="80" height="9"/><rect class="gl" x="${ox+320}" y="${y}" width="80" height="9"/><rect x="${ox+80}" y="${y}" width="240" height="9" fill="url(#${pid})" style="color:var(--mut)"/>`).join('')}
-  <line x1="${net}" y1="${oy-14}" x2="${net}" y2="${oy+214}" stroke="var(--ink)" stroke-width="5"/>`;
-}
-const FIG={
-court(){const sb=t('lSB').split('|');return `<svg class="fg" viewBox="0 0 460 290" role="img" aria-label="${esc(t('lDim'))}">${courtBase(30,45,'m1')}
-  <text class="lbl" x="22" y="26">${t('lGlass')}</text>
-  <text class="lbl" x="170" y="26" text-anchor="middle">${t('lMesh')}</text>
-  <text class="lbl" x="230" y="26" text-anchor="start" dx="10">${t('lNet')}</text>
-  <text class="lbl lw" x="160" y="88" text-anchor="middle" style="font-size:16px">${sb[0]}<tspan x="160" dy="19">${sb[1]||''}</tspan></text>
-  <text class="lbl" x="91" y="280" text-anchor="middle">${t('lSL')}</text>
-  <text class="lbl" x="369" y="280" text-anchor="middle">${t('lDim')}</text></svg>`},
-serve(){return `<svg class="fg" viewBox="0 0 460 280" role="img" aria-label="${esc(t('lTarget'))}">${courtBase(30,30,'m2')}
+  <g stroke="#fff" stroke-width="2.5" fill="none"><rect x="${ox}" y="${oy}" width="400" height="200"/><path d="M${s1} ${oy}V${oy + 200}M${s2} ${oy}V${oy + 200}M${s1} ${oy + 100}H${s2}"/></g>
+  <rect class="gl" x="${ox - 9}" y="${oy - 9}" width="9" height="218"/><rect class="gl" x="${ox + 400}" y="${oy - 9}" width="9" height="218"/>
+  ${[oy - 9, oy + 200].map((y) => `<rect class="gl" x="${ox}" y="${y}" width="80" height="9"/><rect class="gl" x="${ox + 320}" y="${y}" width="80" height="9"/><rect x="${ox + 80}" y="${y}" width="240" height="9" fill="url(#${pid})" style="color:var(--mut)"/>`).join("")}
+  <line x1="${net}" y1="${oy - 14}" x2="${net}" y2="${oy + 214}" stroke="var(--ink)" stroke-width="5"/>`;
+        }
+        const FIG = {
+          court() {
+            const sb = t("lSB").split("|");
+            return `<svg class="fg" viewBox="0 0 460 290" role="img" aria-label="${esc(t("lDim"))}">${courtBase(30, 45, "m1")}
+  <text class="lbl" x="22" y="26">${t("lGlass")}</text>
+  <text class="lbl" x="170" y="26" text-anchor="middle">${t("lMesh")}</text>
+  <text class="lbl" x="230" y="26" text-anchor="start" dx="10">${t("lNet")}</text>
+  <text class="lbl lw" x="160" y="88" text-anchor="middle" style="font-size:16px">${sb[0]}<tspan x="160" dy="19">${sb[1] || ""}</tspan></text>
+  <text class="lbl" x="91" y="280" text-anchor="middle">${t("lSL")}</text>
+  <text class="lbl" x="369" y="280" text-anchor="middle">${t("lDim")}</text></svg>`;
+          },
+          serve() {
+            return `<svg class="fg" viewBox="0 0 460 280" role="img" aria-label="${esc(t("lTarget"))}">${courtBase(30, 30, "m2")}
   <defs><marker id="arw" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#d6ec2f"/></marker></defs>
   <rect x="230" y="30" width="139" height="100" fill="#d6ec2f" opacity=".85"/>
-  <text class="lbl ly" x="300" y="58" text-anchor="middle" style="font-size:16px">${t('lTarget')}</text>
+  <text class="lbl ly" x="300" y="58" text-anchor="middle" style="font-size:16px">${t("lTarget")}</text>
   <path d="M68 188Q190 40 312 98" fill="none" stroke="#d6ec2f" stroke-width="3.5" stroke-dasharray="7 5" marker-end="url(#arw)"/>
   <circle cx="318" cy="102" r="7" fill="none" stroke="var(--ink)" stroke-width="2.5"/>
-  <text class="lbl" x="318" y="122" dy="0" text-anchor="middle" style="font-size:15px">${t('lBounce')}</text>
+  <text class="lbl" x="318" y="122" dy="0" text-anchor="middle" style="font-size:15px">${t("lBounce")}</text>
   <circle cx="58" cy="196" r="11" fill="var(--b)" stroke="#fff" stroke-width="2.5"/>
-  <text class="lbl" x="58" y="266" text-anchor="middle">${t('lServer')}</text></svg>`},
-walls(){
-  const panel=(y,good)=>`<g transform="translate(0 ${y})">
-    <text class="lbl" x="30" y="22" style="fill:${good?'var(--a)':'var(--bad)'}">${good?t('lIn'):t('lOut')}</text>
+  <text class="lbl" x="58" y="266" text-anchor="middle">${t("lServer")}</text></svg>`;
+          },
+          walls() {
+            const panel = (y, good) => `<g transform="translate(0 ${y})">
+    <text class="lbl" x="30" y="22" style="fill:${good ? "var(--a)" : "var(--bad)"}">${good ? t("lIn") : t("lOut")}</text>
     <rect class="gl" x="21" y="70" width="9" height="60"/><rect class="gl" x="430" y="70" width="9" height="60"/>
     <line x1="18" y1="130" x2="442" y2="130" stroke="var(--ink)" stroke-width="3"/>
     <line x1="230" y1="111" x2="230" y2="130" stroke="var(--ink)" stroke-width="4"/>
     <circle cx="98" cy="104" r="9" fill="var(--a)"/><circle cx="392" cy="104" r="9" fill="var(--b)"/>
-    ${good?`<path d="M108 100Q240 10 352 129L429 92L398 80" fill="none" stroke="var(--a)" stroke-width="3"/><circle cx="352" cy="128" r="5" fill="var(--ink)"/>`
-    :`<path d="M108 100Q290 -5 428 86" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/><path d="M420 78l16 16M436 78l-16 16" stroke="var(--bad)" stroke-width="3.5"/>`}
+    ${
+      good
+        ? `<path d="M108 100Q240 10 352 129L429 92L398 80" fill="none" stroke="var(--a)" stroke-width="3"/><circle cx="352" cy="128" r="5" fill="var(--ink)"/>`
+        : `<path d="M108 100Q290 -5 428 86" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/><path d="M420 78l16 16M436 78l-16 16" stroke="var(--bad)" stroke-width="3.5"/>`
+    }
   </g>`;
-  return `<svg class="fg" viewBox="0 0 460 310" role="img" aria-label="${esc(t('lIn'))}. ${esc(t('lOut'))}.">${panel(0,true)}${panel(160,false)}</svg>`},
-bar(){
-  const tg=S.set.target,sv=S.set.serves,L=['A1','B1','A2','B2'];let cells='';
-  for(let i=0;i<tg;i++)cells+=`<i class="c s${Math.floor(i/sv)%4}"></i>`;
-  const rng=s=>{const out=[];for(let i=0;i<tg;i++)if(Math.floor(i/sv)%4===s){const last=out[out.length-1];if(last&&last[1]===i)last[1]=i+1;else out.push([i+1,i+1])}return out.map(([x,y])=>x===y?x:x+'–'+y).join(', ')};
-  return `<div class="bar" aria-hidden="true">${cells}</div><div class="legend">${L.map((l,s)=>`<span class="lg"><i class="c s${s}"></i><b>${l}</b> ${rng(s)}</span>`).join('')}</div>`}
-};
-function vRules(){
-  const L=RU[S.lang],v={target:S.set.target,serves:S.set.serves};
-  const f=s=>s.replace(/\{(\w+)\}/g,(_,x)=>v[x]);
-  return `<div class="links">${L.map(s=>`<button data-act="jump" data-v="${s.id}">${s.h}</button>`).join('')}</div>`+
-  L.map(s=>`<section class="card rule" id="${s.id}"><h2>${s.h}</h2>${s.fig?FIG[s.fig]():''}${s.ol?`<ol>${s.ol.map(x=>`<li>${f(x)}</li>`).join('')}</ol>`:''}<ul>${s.li.map(x=>`<li>${f(x)}</li>`).join('')}</ul>${s.foot||''}</section>`).join('');
-}
+            return `<svg class="fg" viewBox="0 0 460 310" role="img" aria-label="${esc(t("lIn"))}. ${esc(t("lOut"))}.">${panel(0, true)}${panel(160, false)}</svg>`;
+          },
+          bar() {
+            const tg = S.set.target,
+              sv = S.set.serves,
+              L = ["A1", "B1", "A2", "B2"];
+            let cells = "";
+            for (let i = 0; i < tg; i++)
+              cells += `<i class="c s${Math.floor(i / sv) % 4}"></i>`;
+            const rng = (s) => {
+              const out = [];
+              for (let i = 0; i < tg; i++)
+                if (Math.floor(i / sv) % 4 === s) {
+                  const last = out[out.length - 1];
+                  if (last && last[1] === i) last[1] = i + 1;
+                  else out.push([i + 1, i + 1]);
+                }
+              return out
+                .map(([x, y]) => (x === y ? x : x + "–" + y))
+                .join(", ");
+            };
+            return `<div class="bar" aria-hidden="true">${cells}</div><div class="legend">${L.map((l, s) => `<span class="lg"><i class="c s${s}"></i><b>${l}</b> ${rng(s)}</span>`).join("")}</div>`;
+          },
+        };
+        function vRules() {
+          const L = RU[S.lang],
+            v = { target: S.set.target, serves: S.set.serves };
+          const f = (s) => s.replace(/\{(\w+)\}/g, (_, x) => v[x]);
+          return (
+            `<div class="links">${L.map((s) => `<button data-act="jump" data-v="${s.id}">${s.h}</button>`).join("")}</div>` +
+            L.map(
+              (s) =>
+                `<section class="card rule" id="${s.id}"><h2>${s.h}</h2>${s.fig ? FIG[s.fig]() : ""}${s.ol ? `<ol>${s.ol.map((x) => `<li>${f(x)}</li>`).join("")}</ol>` : ""}<ul>${s.li.map((x) => `<li>${f(x)}</li>`).join("")}</ul>${s.foot || ""}</section>`,
+            ).join("")
+          );
+        }
 
-const view=document.getElementById('view'),tabs=document.getElementById('tabs');
-function resolvedTheme(){
-  if(S.theme==='light'||S.theme==='dark')return S.theme;
-  const v=document.documentElement.dataset.theme;if(v==='light'||v==='dark')return v;
-  try{return matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light'}catch(e){return 'light'}
-}
-function applyTheme(){if(S.theme)document.documentElement.setAttribute('data-app-theme',S.theme);else document.documentElement.removeAttribute('data-app-theme')}
-function render(){
-  document.documentElement.lang=S.lang;document.body.dataset.tab=S.tab;
-  document.getElementById('lang').innerHTML=['ro','en'].map(l=>`<button data-act="lang" data-v="${l}" aria-pressed="${S.lang===l}">${l.toUpperCase()}</button>`).join('');
-  const th=resolvedTheme(),tb=document.getElementById('themeBtn');
-  tb.innerHTML=`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th==='dark'?ICON.sun:ICON.moon}</svg>`;
-  tb.setAttribute('aria-label',th==='dark'?t('themeL'):t('themeD'));tb.title=tb.getAttribute('aria-label');
-  view.innerHTML=S.tab==='players'?vPlayers():S.tab==='standings'?vStand():S.tab==='rules'?vRules():S.tab==='sched'?vSched():vMatch();
-  tabs.innerHTML=[['match','tabMatch'],['sched','tabSched'],['players','tabPlayers'],['standings','tabStand'],['rules','tabRules']].map(([k,l])=>`<button data-act="tab" data-v="${k}" ${S.tab===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${t(l)}</button>`).join('');
-}
-let tt=null;
-function toast(s){const el=document.getElementById('toast');el.textContent=s;el.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('on'),2200)}
+        const view = document.getElementById("view"),
+          tabs = document.getElementById("tabs");
+        function resolvedTheme() {
+          if (S.theme === "light" || S.theme === "dark") return S.theme;
+          const v = document.documentElement.dataset.theme;
+          if (v === "light" || v === "dark") return v;
+          try {
+            return matchMedia("(prefers-color-scheme: dark)").matches
+              ? "dark"
+              : "light";
+          } catch (e) {
+            return "light";
+          }
+        }
+        function applyTheme() {
+          if (S.theme)
+            document.documentElement.setAttribute("data-app-theme", S.theme);
+          else document.documentElement.removeAttribute("data-app-theme");
+        }
+        function render() {
+          document.documentElement.lang = S.lang;
+          document.body.dataset.tab = S.tab;
+          document.getElementById("lang").innerHTML = ["ro", "en"]
+            .map(
+              (l) =>
+                `<button data-act="lang" data-v="${l}" aria-pressed="${S.lang === l}">${l.toUpperCase()}</button>`,
+            )
+            .join("");
+          const th = resolvedTheme(),
+            tb = document.getElementById("themeBtn");
+          tb.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${th === "dark" ? ICON.sun : ICON.moon}</svg>`;
+          tb.setAttribute(
+            "aria-label",
+            th === "dark" ? t("themeL") : t("themeD"),
+          );
+          tb.title = tb.getAttribute("aria-label");
+          view.innerHTML =
+            S.tab === "players"
+              ? vPlayers()
+              : S.tab === "standings"
+                ? vStand()
+                : S.tab === "rules"
+                  ? vRules()
+                  : S.tab === "sched"
+                    ? vSched()
+                    : vMatch();
+          tabs.innerHTML = [
+            ["match", "tabMatch"],
+            ["sched", "tabSched"],
+            ["players", "tabPlayers"],
+            ["standings", "tabStand"],
+            ["rules", "tabRules"],
+          ]
+            .map(
+              ([k, l]) =>
+                `<button data-act="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[k]}</svg>${t(l)}</button>`,
+            )
+            .join("");
+        }
+        let tt = null;
+        function toast(s) {
+          const el = document.getElementById("toast");
+          el.textContent = s;
+          el.classList.add("on");
+          clearTimeout(tt);
+          tt = setTimeout(() => el.classList.remove("on"), 2200);
+        }
 
-document.addEventListener('click',e=>{
-  const el=e.target.closest('[data-act]');if(!el||el.disabled||el.tagName==='SELECT'||el.tagName==='INPUT')return;
-  const a=el.dataset.act,v=el.dataset.v,id=el.dataset.id;
-  switch(a){
-    case 'jump':{const s=document.getElementById(v);if(s)s.scrollIntoView({block:'start'});return}
-    case 'tab':S.tab=v;ui.copyText=null;ui.edit=null;ui.confirmNew=false;window.scrollTo(0,0);break;
-    case 'lang':S.lang=v;break;
-    case 'theme':S.theme=resolvedTheme()==='dark'?'light':'dark';applyTheme();break;
-    case 'clock':if(!S.ses.t0){S.ses.t0=Date.now();toast(t('clockStarted'))}break;
-    case 'replan':replan();toast(t('replanned'));break;
-    case 'pt':if(el.getAttribute('aria-disabled')==='true')return;addPt(el.dataset.team,1);break;
-    case 'minus':addPt(el.dataset.team,-1);break;
-    case 'start':startM();break;
-    case 'stop':stopM(false);break;
-    case 'stopYes':stopM(true);break;
-    case 'stopNo':ui.confirmStop=false;break;
-    case 'reshuffle':reshuffle();break;
-    case 'rot':rotServe();break;
-    case 'court':S.set.court=Math.min(300,Math.max(10,S.set.court+Number(v)));break;
-    case 'target':S.set.target=Number(v);break;
-    case 'serves':S.set.serves=Number(v);break;
-    case 'g':setG(id,v);break;
-    case 'del':delP(id);break;
-    case 'add':addP();save();render();{const last=S.players[S.players.length-1];const inp=last&&document.getElementById('n-'+last.id);if(inp)inp.focus()}return;
-    case 'new':{const c=cur();if(done().length||(c&&c.st==='live'))ui.confirmNew=true;else{newSession();S.tab='match';toast(t('sessionReady'))}break}
-    case 'newYes':newSession();S.tab='match';toast(t('sessionReady'));break;
-    case 'newNo':ui.confirmNew=false;break;
-    case 'sort':S.sort=v;break;
-    case 'edit':ui.edit=id;break;
-    case 'editNo':ui.edit=null;break;
-    case 'editSave':{const m=S.ses.ms.find(x=>x.id===id),A=Number(document.getElementById('ea-'+id).value),B=Number(document.getElementById('eb-'+id).value);
-      if(m&&Number.isFinite(A)&&Number.isFinite(B)&&A>=0&&B>=0){m.sa=Math.round(A);m.sb=Math.round(B)}ui.edit=null;break}
-    case 'copy':{const s=summary();ui.copyText=null;
-      try{navigator.clipboard.writeText(s).then(()=>toast(t('copied')),()=>{ui.copyText=s;render();toast(t('copyFail'))})}catch(err){ui.copyText=s;toast(t('copyFail'))}
-      break}
-  }
-  save();render();
-});
-document.addEventListener('change',e=>{
-  const el=e.target;
-  if(el.dataset.act==='c'){setC(el.dataset.id,el.value||null);save();render()}
-  else if(el.dataset.act==='nomvw'){S.set.noMvW=el.checked;ensurePending();save();render()}
-});
-document.addEventListener('input',e=>{
-  const el=e.target;if(el.dataset.f!=='n')return;
-  const p=P(el.dataset.id);if(!p)return;
-  p.n=el.value;S.sample=false;save();
-  document.querySelectorAll(`option[value="${el.dataset.id}"]`).forEach(o=>{o.textContent=t('couple')+' '+(el.value.trim()||'?')});
-});
-setInterval(()=>{
-  const m=cur(),mt=document.getElementById('mt'),ctl=document.getElementById('ctl'),cl=courtLeft(),f=fitN();
-  if(mt&&m)mt.textContent=fmt(m.t0?Date.now()-m.t0:0);
-  document.querySelectorAll('.ctv').forEach(e=>{e.textContent=(cl<0&&e.classList.contains('cmp')?'+':'')+fmt(Math.abs(cl));e.classList.toggle('over',cl<0)});
-  if(ctl)ctl.textContent=cl<0?t('overTime'):t('courtLeft');
-  document.querySelectorAll('.fitv').forEach(e=>{e.textContent=f});
-},500);
+        document.addEventListener("click", (e) => {
+          const el = e.target.closest("[data-act]");
+          if (
+            !el ||
+            el.disabled ||
+            el.tagName === "SELECT" ||
+            el.tagName === "INPUT"
+          )
+            return;
+          const a = el.dataset.act,
+            v = el.dataset.v,
+            id = el.dataset.id;
+          switch (a) {
+            case "jump": {
+              const s = document.getElementById(v);
+              if (s) s.scrollIntoView({ block: "start" });
+              return;
+            }
+            case "tab":
+              S.tab = v;
+              ui.copyText = null;
+              ui.edit = null;
+              ui.confirmNew = false;
+              window.scrollTo(0, 0);
+              break;
+            case "lang":
+              S.lang = v;
+              break;
+            case "theme":
+              S.theme = resolvedTheme() === "dark" ? "light" : "dark";
+              applyTheme();
+              break;
+            case "clock":
+              if (!S.ses.t0) {
+                S.ses.t0 = Date.now();
+                toast(t("clockStarted"));
+              }
+              break;
+            case "replan":
+              replan();
+              toast(t("replanned"));
+              break;
+            case "pt":
+              if (el.getAttribute("aria-disabled") === "true") return;
+              addPt(el.dataset.team, 1);
+              break;
+            case "minus":
+              addPt(el.dataset.team, -1);
+              break;
+            case "start":
+              startM();
+              break;
+            case "stop":
+              stopM(false);
+              break;
+            case "stopYes":
+              stopM(true);
+              break;
+            case "stopNo":
+              ui.confirmStop = false;
+              break;
+            case "reshuffle":
+              reshuffle();
+              break;
+            case "rot":
+              rotServe();
+              break;
+            case "court":
+              S.set.court = Math.min(
+                300,
+                Math.max(10, S.set.court + Number(v)),
+              );
+              break;
+            case "target":
+              S.set.target = Number(v);
+              break;
+            case "serves":
+              S.set.serves = Number(v);
+              break;
+            case "g":
+              setG(id, v);
+              break;
+            case "del":
+              delP(id);
+              break;
+            case "add":
+              addP();
+              save();
+              render();
+              {
+                const last = S.players[S.players.length - 1];
+                const inp = last && document.getElementById("n-" + last.id);
+                if (inp) inp.focus();
+              }
+              return;
+            case "new": {
+              const c = cur();
+              if (done().length || (c && c.st === "live")) ui.confirmNew = true;
+              else {
+                newSession();
+                S.tab = "match";
+                toast(t("sessionReady"));
+              }
+              break;
+            }
+            case "newYes":
+              newSession();
+              S.tab = "match";
+              toast(t("sessionReady"));
+              break;
+            case "newNo":
+              ui.confirmNew = false;
+              break;
+            case "sort":
+              S.sort = v;
+              break;
+            case "edit":
+              ui.edit = id;
+              break;
+            case "editNo":
+              ui.edit = null;
+              break;
+            case "editSave": {
+              const m = S.ses.ms.find((x) => x.id === id),
+                A = Number(document.getElementById("ea-" + id).value),
+                B = Number(document.getElementById("eb-" + id).value);
+              if (
+                m &&
+                Number.isFinite(A) &&
+                Number.isFinite(B) &&
+                A >= 0 &&
+                B >= 0
+              ) {
+                m.sa = Math.round(A);
+                m.sb = Math.round(B);
+              }
+              ui.edit = null;
+              break;
+            }
+            case "copy": {
+              const s = summary();
+              ui.copyText = null;
+              try {
+                navigator.clipboard.writeText(s).then(
+                  () => toast(t("copied")),
+                  () => {
+                    ui.copyText = s;
+                    render();
+                    toast(t("copyFail"));
+                  },
+                );
+              } catch (err) {
+                ui.copyText = s;
+                toast(t("copyFail"));
+              }
+              break;
+            }
+          }
+          save();
+          render();
+        });
+        document.addEventListener("change", (e) => {
+          const el = e.target;
+          if (el.dataset.act === "c") {
+            setC(el.dataset.id, el.value || null);
+            save();
+            render();
+          } else if (el.dataset.act === "nomvw") {
+            S.set.noMvW = el.checked;
+            ensurePending();
+            save();
+            render();
+          }
+        });
+        document.addEventListener("input", (e) => {
+          const el = e.target;
+          if (el.dataset.f !== "n") return;
+          const p = P(el.dataset.id);
+          if (!p) return;
+          p.n = el.value;
+          S.sample = false;
+          save();
+          document
+            .querySelectorAll(`option[value="${el.dataset.id}"]`)
+            .forEach((o) => {
+              o.textContent = t("couple") + " " + (el.value.trim() || "?");
+            });
+        });
+        setInterval(() => {
+          const m = cur(),
+            mt = document.getElementById("mt"),
+            ctl = document.getElementById("ctl"),
+            cl = courtLeft(),
+            f = fitN();
+          if (mt && m) mt.textContent = fmt(m.t0 ? Date.now() - m.t0 : 0);
+          document.querySelectorAll(".ctv").forEach((e) => {
+            e.textContent =
+              (cl < 0 && e.classList.contains("cmp") ? "+" : "") +
+              fmt(Math.abs(cl));
+            e.classList.toggle("over", cl < 0);
+          });
+          if (ctl) ctl.textContent = cl < 0 ? t("overTime") : t("courtLeft");
+          document.querySelectorAll(".fitv").forEach((e) => {
+            e.textContent = f;
+          });
+        }, 500);
 
-if(!S.ses||!Array.isArray(S.ses.ms))S.ses={t0:null,ms:[],q:[]};
-if(!cur()&&S.players.length>=4){const m=gen();if(m)S.ses.ms.push(m)}
-if(!Array.isArray(S.ses.q))replan();
-applyTheme();
-{const m=cur();if(m&&m.st==='live')lock()}
-save();render();
-}
-</script>
-</body>
+        if (!S.ses || !Array.isArray(S.ses.ms))
+          S.ses = { t0: null, ms: [], q: [] };
+        if (!cur() && S.players.length >= 4) {
+          const m = gen();
+          if (m) S.ses.ms.push(m);
+        }
+        if (!Array.isArray(S.ses.q)) replan();
+        applyTheme();
+        {
+          const m = cur();
+          if (m && m.st === "live") lock();
+        }
+        save();
+        render();
+      }
+    </script>
+  </body>
 </html>
