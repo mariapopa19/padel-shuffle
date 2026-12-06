@@ -235,7 +235,7 @@ replan:'Regenerate upcoming matches',replanned:'Upcoming matches regenerated',pa
 planned:'planned',afterThis:'After this match',clockNote:'The court clock starts with match 1.',clockNow:'Start now',clockStarted:'Court clock started',
 themeL:'Switch to light theme',themeD:'Switch to dark theme',
 schedNote:'Scores don’t change the schedule. It only changes if you reshuffle, regenerate, or edit the players.',
-lGlass:'Glass',lMesh:'Mesh',lNet:'Net',lSL:'Service line',lSB:'Service|box',lDim:'20 × 10 m',lServer:'Server',lTarget:'Target box',lBounce:'Bounce',lIn:'In: bounce, then glass',lOut:'Out: glass before the bounce'},
+lGlass:'Glass',lMesh:'Mesh',lNet:'Net',lSL:'Service line',lSB:'Service|box',lDim:'20 × 10 m',lServer:'Server',lTarget:'Target box',lBounce:'Bounce',lIn:'In: bounce, then glass',lFenceIn:'In: bounce, then mesh',lFenceOut:'Out: into your own mesh',lOut:'Out: glass before the bounce'},
 ro:{tabMatch:'Meci',tabPlayers:'Jucători',tabStand:'Clasament',tabRules:'Reguli',
 courtLeft:'Timp rămas pe teren',courtShort:'Teren',reshuffleS:'Amestecă',rotS:'Primul serviciu ⇄',overTime:'Timp de teren depășit',played:'Meciuri',pairs:'Perechi formate',fit:'Mai încap',
 start:'Pornește meciul',stop:'Oprește meciul',reshuffle:'Amestecă din nou',rot:'Schimbă primul la serviciu',
@@ -260,7 +260,7 @@ replan:'Regenerează meciurile următoare',replanned:'Meciurile următoare au fo
 planned:'în program',afterThis:'După acest meci',clockNote:'Timpul de teren pornește cu meciul 1.',clockNow:'Pornește acum',clockStarted:'Timpul de teren a pornit',
 themeL:'Treci la tema luminoasă',themeD:'Treci la tema întunecată',
 schedNote:'Scorurile nu schimbă programul. Se schimbă doar dacă amesteci, regenerezi sau modifici jucătorii.',
-lGlass:'Sticlă',lMesh:'Plasă',lNet:'Fileu',lSL:'Linia de serviciu',lSB:'Careu de|serviciu',lDim:'20 × 10 m',lServer:'La serviciu',lTarget:'Careul țintă',lBounce:'Sare aici',lIn:'Bună: sare, apoi sticla',lOut:'Out: sticla înainte de săritură'}
+lGlass:'Sticlă',lMesh:'Plasă',lNet:'Fileu',lSL:'Linia de serviciu',lSB:'Careu de|serviciu',lDim:'20 × 10 m',lServer:'La serviciu',lTarget:'Careul țintă',lBounce:'Sare aici',lIn:'Bună: sare, apoi sticla',lFenceIn:'Bună: sare, apoi plasa',lFenceOut:'Out: în propria plasă',lOut:'Out: sticla înainte de săritură'}
 };
 const t=(k,v={})=>String(T[S.lang][k]??T.en[k]??k).replace(/\{(\w+)\}/g,(_,x)=>v[x]??'');
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -281,10 +281,18 @@ en:[
 {id:'r-rally',h:'Rally and walls',fig:'walls',li:[
 'The ball may bounce only once on your side.',
 'After that bounce it can come off your glass or mesh and you can still return it.',
-'You may hit the ball against your own walls to send it over the net.',
+'You may hit the ball against your own glass to send it over the net (never your own mesh).',
 'Your shot must bounce on the opponents’ floor before it touches their walls or mesh, or you lose the point.',
 'Volleys are allowed, except on the return of serve.',
 'If the ball touches you or your partner, you lose the point. Never touch the net with your body or racket.']},
+{id:'r-fence',h:'The fence (metal mesh)',fig:'fence',li:[
+'The mesh is part of the court. Once the ball has bounced on the floor, it can hit the mesh and the rally goes on: return it before the second bounce.',
+'The mesh slows the ball down and it often drops almost straight down, so move in close and be ready.',
+'Your shot must bounce on the opponents’ floor before it touches their mesh. Straight into their mesh: you lose the point.',
+'Never play the ball into your own mesh. Your own glass is allowed, your own mesh is not: if your shot touches it, you lose the point.',
+'On the serve, a ball that lands in the box and then touches the mesh is a fault, even if it touched the net first.',
+'If your shot bounces in their court and then gets stuck in the mesh or goes out through a hole in it, you win the point.',
+'You may touch the mesh or the glass with your body. Only the net is off limits.']},
 {id:'r-amer',h:'Our Americano',fig:'bar',li:[
 'Teams change every match and you collect points for yourself.',
 'A match is {target} points in total. Every rally is one point (no 15-30-40), and the match ends at exactly {target}, for example 9–7.',
@@ -318,10 +326,18 @@ ro:[
 {id:'r-rally',h:'Schimbul și pereții',fig:'walls',li:[
 'Mingea poate sări o singură dată în terenul tău.',
 'După această săritură poate lovi sticla sau plasa din spatele tău și o poți returna în continuare.',
-'Poți lovi mingea în propriii pereți ca să treacă peste fileu.',
+'Poți lovi mingea în propria sticlă ca să treacă peste fileu (niciodată în propria plasă).',
 'Lovitura ta trebuie să sară în terenul adversarilor înainte să atingă pereții sau plasa lor, altfel pierzi punctul.',
 'Voleul e permis, mai puțin la returul serviciului.',
 'Dacă mingea te atinge pe tine sau pe partener, pierdeți punctul. Nu atinge niciodată fileul cu corpul sau racheta.']},
+{id:'r-fence',h:'Plasa metalică',fig:'fence',li:[
+'Plasa face parte din teren. După ce mingea a sărit pe jos, poate lovi plasa și jocul continuă: o returnezi înainte de a doua săritură.',
+'Plasa frânează mingea, care de multe ori cade aproape vertical, așa că apropie-te și fii pregătit.',
+'Lovitura ta trebuie să sară în terenul adversarilor înainte să atingă plasa lor. Direct în plasa lor: pierzi punctul.',
+'Nu juca niciodată mingea în propria plasă. Propria sticlă e permisă, propria plasă nu: dacă lovitura ta o atinge, pierzi punctul.',
+'La serviciu, mingea care cade în careu și apoi atinge plasa e greșeală, chiar dacă a atins înainte fileul.',
+'Dacă lovitura ta sare în terenul lor și apoi rămâne prinsă în plasă sau iese printr-o gaură din ea, câștigi punctul.',
+'Poți atinge plasa sau sticla cu corpul. Doar fileul e interzis.']},
 {id:'r-amer',h:'Americano la noi',fig:'bar',li:[
 'Echipele se schimbă la fiecare meci și strângi puncte pentru tine.',
 'Un meci are {target} puncte în total. Fiecare schimb e un punct (fără 15-30-40), iar meciul se termină la exact {target}, de exemplu 9–7.',
@@ -379,8 +395,8 @@ function gen(avoid,extra){
     const p=ids[i],q=ids[j],r=ids[k],s=ids[l];
     for(const [a,b] of [[[p,q],[r,s]],[[p,r],[q,s]],[[p,s],[q,r]]]){
       const four=[p,q,r,s];let x=Math.random()*20;
-      four.forEach(id=>x+=(H.pl[id]-minP)*1000);          /* fair number of matches */
-      lastSit.forEach(id=>{if(!four.includes(id))x+=800}); /* nobody sits out twice in a row */
+      four.forEach(id=>x+=(H.pl[id]-minP)*10000);          /* fair number of matches */
+      lastSit.forEach(id=>{if(!four.includes(id))x+=10000}); /* nobody sits out twice in a row */
       cps.forEach(([u,v])=>{
         const tog=(a.includes(u)&&a.includes(v))||(b.includes(u)&&b.includes(v));
         if(!H.pt[k2(u,v)]){if(tog)x-=1500;else if(four.includes(u)||four.includes(v))x+=5000}
@@ -674,6 +690,17 @@ walls(){
     :`<path d="M108 100Q290 -5 428 86" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/><path d="M420 78l16 16M436 78l-16 16" stroke="var(--bad)" stroke-width="3.5"/>`}
   </g>`;
   return `<svg class="fg" viewBox="0 0 460 310" role="img" aria-label="${esc(t('lIn'))}. ${esc(t('lOut'))}.">${panel(0,true)}${panel(160,false)}</svg>`},
+fence(){
+  const panel=(y,good)=>`<g transform="translate(0 ${y})">
+    <text class="lbl" x="30" y="22" style="fill:${good?'var(--a)':'var(--bad)'}">${good?t('lFenceIn'):t('lFenceOut')}</text>
+    <rect class="ms" x="21" y="70" width="9" height="60"/><rect class="ms" x="430" y="70" width="9" height="60"/>
+    <line x1="18" y1="130" x2="442" y2="130" stroke="var(--ink)" stroke-width="3"/>
+    <line x1="230" y1="111" x2="230" y2="130" stroke="var(--ink)" stroke-width="4"/>
+    <circle cx="98" cy="104" r="9" fill="var(--a)"/><circle cx="392" cy="104" r="9" fill="var(--b)"/>
+    ${good?`<path d="M108 100Q240 10 352 129L428 96L420 129" fill="none" stroke="var(--a)" stroke-width="3"/><circle cx="352" cy="128" r="5" fill="var(--ink)"/>`
+    :`<path d="M90 96Q62 40 32 78" fill="none" stroke="var(--bad)" stroke-width="3" stroke-dasharray="7 5"/><path d="M38 62l16 16M54 62l-16 16" stroke="var(--bad)" stroke-width="3.5"/>`}
+  </g>`;
+  return `<svg class="fg" viewBox="0 0 460 310" role="img" aria-label="${esc(t('lFenceIn'))}. ${esc(t('lFenceOut'))}.">${panel(0,true)}${panel(160,false)}</svg>`},
 bar(){
   const tg=S.set.target,sv=S.set.serves,L=['A1','B1','A2','B2'];let cells='';
   for(let i=0;i<tg;i++)cells+=`<i class="c s${Math.floor(i/sv)%4}"></i>`;
