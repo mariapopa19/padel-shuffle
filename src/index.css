@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* ── 1. Colours as CSS variables. Light is the default. ───────────────── */
+:root {
+  --bg: #ffffff; /* page background */
+  --sf: #f2f4f7; /* tiles, strip, confirm box */
+  --sf2: #e3e7ed; /* secondary buttons, segmented control, chips */
+  --ink: #12161d; /* main text */
+  --mut: #566070; /* labels, notes */
+  --ln: #d5dae2; /* borders */
+  --gl: #bfe3f5; /* glass walls in the rules diagrams */
+  color-scheme: light;
+}
+
+/* ── 2. Dark: follow the phone, unless the user picked light in the app ── */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    --bg: #0f1215;
+    --sf: #191d23;
+    --sf2: #262c35;
+    --ink: #eef1f5;
+    --mut: #9ba5b3;
+    --ln: #2f3742;
+    --gl: #4c7a90;
+    color-scheme: dark;
+  }
+}
+
+/* ── 3. Dark picked in the app (sun/moon button sets data-theme on <html>) ─ */
+:root[data-theme='dark'] {
+  --bg: #0f1215;
+  --sf: #191d23;
+  --sf2: #262c35;
+  --ink: #eef1f5;
+  --mut: #9ba5b3;
+  --ln: #2f3742;
+  --gl: #4c7a90;
+  color-scheme: dark;
+}
+
+/* ── 4. Tailwind tokens → classes like bg-surface, text-muted, bg-team-a ── */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--sf);
+  --color-surface-2: var(--sf2);
+  --color-ink: var(--ink);
+  --color-muted: var(--mut);
+  --color-line: var(--ln);
+  --color-glass: var(--gl);
+  --color-team-a: #1d63d8; /* court blue */
+  --color-team-b: #c4481f; /* clay orange */
+  --color-ball: #d6ec2f; /* optic yellow */
+  --color-on-ball: #12161d; /* text on yellow */
+  --color-bad: #c8371e; /* stop / over time */
+
+  --font-display: 'Barlow Condensed', sans-serif; /* scores, headings, numbers */
+  --font-body: Barlow, system-ui, sans-serif; /* everything else */
+}
+
+@theme {
+  --animate-pulse-stop: pulse-stop 1.3s ease-in-out infinite;
+  @keyframes pulse-stop {
+    50% {
+      box-shadow: 0 0 0 7px color-mix(in srgb, var(--color-bad) 30%, transparent);
+    }
+  }
+}
+
+/* ── 5. Phone held sideways: use as `phone-land:hidden`, `phone-land:flex` … ─ */
+@custom-variant phone-land (@media (orientation: landscape) and (max-height: 540px));
+
+/* ── 6. Base styles ─────────────────────────────────────────────────── */
+@layer base {
+  *,
+  ::before,
+  ::after {
+    min-width: 0;
+  }
+  html {
+    scroll-padding-top: 72px;
+  }
+  body {
+    @apply bg-bg font-body text-ink;
+    font-size: 16px;
+    line-height: 1.5;
+    overflow-x: clip;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button,
+  select,
+  input,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+/* ── 7. The one layout that is easier in plain CSS than in classes ───── */
+@layer components {
+  /* Match screen sideways: team A | controls | team B */
+  @media (orientation: landscape) and (max-height: 540px) {
+    .match-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 236px) minmax(0, 1fr);
+      grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
+      grid-template-areas:
+        'a mh    b'
+        'a strip b'
+        'a cl    b'
+        'a sit   b'
+        'a .     b'
+        'a ctl   b';
+      column-gap: 10px;
+      row-gap: 6px;
+      height: calc(100dvh - 16px);
+      min-height: 270px;
+    }
+  }
+}
