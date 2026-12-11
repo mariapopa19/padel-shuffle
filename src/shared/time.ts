@@ -49,3 +49,23 @@ export const useWakeLock = (active: boolean): void => {
     };
   }, [active]);
 };
+
+/** Timestamp → "19:05" (hours and minutes, in the phone's time zone). */
+export const formatTimeOfDay = (ms: number): string => new Date(ms).toTimeString().slice(0, 5);
+
+/**
+ * "19:05" from a time field → the timestamp of 19:05 closest to `now`,
+ * so 23:50 typed at 00:10 means yesterday. Returns null for an empty or invalid value.
+ */
+export const parseTimeOfDay = (value: string, now: number): number | null => {
+  const match = /^(\d{1,2}):(\d{2})/.exec(value);
+  if (!match) return null;
+  const date = new Date(now);
+  date.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  const HALF_DAY_MS = 12 * 3_600_000;
+  const DAY_MS = 24 * 3_600_000;
+  let at = date.getTime();
+  if (at - now > HALF_DAY_MS) at -= DAY_MS;
+  else if (now - at > HALF_DAY_MS) at += DAY_MS;
+  return at;
+};

@@ -29,6 +29,8 @@ export type MatchView = {
 
 export type CourtView = {
   courtStartedAt: number | null;
+  /** Set when someone pressed Stop; the clock then shows the time left at that moment. */
+  courtStoppedAt: number | null;
   courtMinutes: number;
   matchesPlayed: number;
   pairsPlayed: number;
@@ -45,5 +47,7 @@ export type MatchActions = {
   onCancelStop: () => void;
   onReshuffle: () => void;
   onRotateServe: () => void;
-  onStartCourtClock: () => void;
+  onStartCourtClock: () => void; // also starts it again after Stop or after the time is up
+  onStopCourtClock: () => void;
+  onChangeCourtStart: (startedAt: number) => void;
 };
