@@ -32,7 +32,7 @@ schedule, standings and rules, in Romanian and English.
 ### Text
 
 - Never write UI text in a component. Use `t('key')` and add the key to both `en.json` and `ro.json`.
-- Placeholders use single braces: `"Match {n}"`.
+- Placeholders use i18next's double braces with a name: `"Match {{number}}"`, called as `t('matchN', { number })`.
 - `|` inside a text means a line break (court diagram labels).
 
 ### Styling (Tailwind)
