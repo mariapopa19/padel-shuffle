@@ -8,7 +8,7 @@ export const Note = ({ children, className = 'mt-2 mb-0' }: { children: ReactNod
 /** Grey label above a value ("Points", "Time", "Court time left"). */
 export const Label = ({ children, id }: { children: ReactNode; id?: string }) => {
   return (
-    <span id={id} className="block text-[13px] leading-[1.2] text-muted">
+    <span id={id} className="block text-label leading-[1.2] text-muted">
       {children}
     </span>
   );

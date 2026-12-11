@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
-import { BallIcon } from '../../ui/icons';
 import { formatDuration, useNow } from '../../shared/time';
-import type { ServeView } from './types';
+import { BallIcon } from '../../ui/icons';
 import { Label } from '../../ui/Text';
+import type { ServeView } from './types';
 
 /** Count-up timer for the current match. Only this component re-renders every 500 ms. */
 export const MatchTimer = ({ startedAt }: { startedAt: number | null }) => {
@@ -45,7 +45,7 @@ export const ScoreStrip = ({
       </div>
       <div className={`${TILE_CLASS} bg-surface phone-land:hidden`}>
         <Label>{t('serving')}</Label>
-        <b className="flex items-center gap-1.5 font-display text-[23px] leading-[1.3] font-bold wrap-anywhere">
+        <b className="flex items-center gap-1.5 font-display text-tile leading-[1.3] font-bold wrap-anywhere">
           {serve ? (
             <>
               <BallIcon />

@@ -55,6 +55,13 @@
 
   --font-display: 'Barlow Condensed', sans-serif; /* scores, headings, numbers */
   --font-body: Barlow, system-ui, sans-serif; /* everything else */
+
+  --text-label: 13px; /* grey labels, tab names, small tags */
+  --text-small: 15px; /* chips, subtitles, secondary lines */
+  --text-tile: 23px; /* values in the info and serve tiles */
+
+  --radius-button: 14px; /* Button, ConfirmBox */
+  --radius-panel: 18px; /* team panels on the scoreboard */
 }
 
 @theme {
@@ -68,6 +75,9 @@
 
 /* ── 5. Phone held sideways: use as `phone-land:hidden`, `phone-land:flex` … ─ */
 @custom-variant phone-land (@media (orientation: landscape) and (max-height: 540px));
+
+/* Narrow phones (e.g. iPhone SE): use as `small-phone:gap-1` */
+@custom-variant small-phone (@media (width < 440px));
 
 /* ── 6. Base styles ─────────────────────────────────────────────────── */
 @layer base {
@@ -115,5 +125,14 @@
       height: calc(100dvh - 16px);
       min-height: 270px;
     }
+  }
+}
+
+/* ── 8. Our own utilities ───────────────────────────────────────────── */
+/* Keyboard focus outline used on every button. */
+@utility focus-ring {
+  @variant focus-visible {
+    outline: 3px solid var(--color-team-a);
+    outline-offset: 2px;
   }
 }

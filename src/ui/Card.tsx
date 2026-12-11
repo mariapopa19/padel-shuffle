@@ -13,7 +13,7 @@ export const CardTitle = ({ children, subtitle }: { children: ReactNode; subtitl
   return (
     <h2 className="mb-2.5 flex flex-wrap items-baseline gap-2 font-display text-[25px] leading-[1.1] font-bold">
       {children}
-      {subtitle != null && <small className="font-body text-[15px] font-semibold text-muted">{subtitle}</small>}
+      {subtitle != null && <small className="font-body text-small font-semibold text-muted">{subtitle}</small>}
     </h2>
   );
 };

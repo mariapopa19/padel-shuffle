@@ -12,8 +12,7 @@ export const Stepper = ({
   decrementLabel: string;
   incrementLabel: string;
 }) => {
-  const stepButtonClass =
-    'size-11 cursor-pointer rounded-xl bg-surface-2 text-[22px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a';
+  const stepButtonClass = 'size-11 cursor-pointer rounded-xl bg-surface-2 text-[22px] focus-ring';
   return (
     <div className="inline-flex items-center gap-1.5">
       <button type="button" className={stepButtonClass} onClick={onDecrement} aria-label={decrementLabel}>

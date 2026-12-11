@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Segmented } from '../ui/Segmented';
-import { BallIcon, MoonIcon, SunIcon } from '../ui/icons';
-import { TabBar, type TabKey } from './TabBar';
 import type { Lang } from '../i18n';
+import { TabBar, type TabKey } from './TabBar';
+import { BallIcon, MoonIcon, SunIcon } from '../ui/icons';
+import { Segmented } from '../ui/Segmented';
 
 export type Theme = 'light' | 'dark';
 
@@ -34,7 +34,7 @@ export const Header = ({ lang, onLang, theme, onToggleTheme, hideWhenSideways }:
           onClick={onToggleTheme}
           aria-label={themeLabel}
           title={themeLabel}
-          className="grid size-11 flex-none cursor-pointer place-items-center rounded-xl bg-surface-2 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a"
+          className="grid size-11 flex-none cursor-pointer place-items-center rounded-xl bg-surface-2 focus-ring"
         >
           {theme === 'dark' ? <SunIcon /> : <MoonIcon />}
         </button>

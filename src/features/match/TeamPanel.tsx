@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
-import type { ServeView, Side, TeamView } from './types';
 import { BallIcon } from '../../ui/icons';
+import type { ServeView, Side, TeamView } from './types';
 
 type Props = {
   side: Side;
@@ -19,7 +19,7 @@ export const TeamPanel = ({ side, team, serve, locked, canMinus, onPoint, onMinu
   return (
     <div
       className={[
-        'relative min-h-[clamp(220px,37vh,350px)] rounded-[18px] text-white phone-land:min-h-0',
+        'relative min-h-[clamp(220px,37vh,350px)] rounded-panel text-white phone-land:min-h-0',
         side === 'a' ? 'bg-team-a phone-land:[grid-area:a]' : 'bg-team-b phone-land:[grid-area:b]',
       ].join(' ')}
     >
@@ -29,7 +29,7 @@ export const TeamPanel = ({ side, team, serve, locked, canMinus, onPoint, onMinu
         aria-disabled={locked}
         aria-label={`${t('addPt')}: ${teamNames}`}
         className={[
-          'absolute inset-0 flex flex-col items-center justify-center gap-1.5 rounded-[18px] px-2 pt-3.5 pb-16.5 text-center',
+          'absolute inset-0 flex flex-col items-center justify-center gap-1.5 rounded-panel px-2 pt-3.5 pb-16.5 text-center',
           'phone-land:gap-1 phone-land:pt-2.5 phone-land:pb-15',
           'focus-visible:outline-4 focus-visible:outline-offset-[-6px] focus-visible:outline-ball',
           locked ? 'cursor-default' : 'cursor-pointer active:bg-white/12',
@@ -41,7 +41,7 @@ export const TeamPanel = ({ side, team, serve, locked, canMinus, onPoint, onMinu
               {serve?.playerId === player.id && <BallIcon />}
               {player.name}
               {serve?.playerId === player.id && (
-                <small className="hidden text-[13px] font-semibold opacity-85 phone-land:inline">
+                <small className="hidden text-label font-semibold opacity-85 phone-land:inline">
                   {serve.serveNo}/{serve.of}
                 </small>
               )}
@@ -52,7 +52,7 @@ export const TeamPanel = ({ side, team, serve, locked, canMinus, onPoint, onMinu
           {team.score}
         </span>
         {team.coupleMatch && (
-          <span className="rounded-full bg-white/22 px-2.5 py-0.75 text-[13px] font-semibold">{t('coupleTag')}</span>
+          <span className="rounded-full bg-white/22 px-2.5 py-0.75 text-label font-semibold">{t('coupleTag')}</span>
         )}
       </button>
       <button
@@ -60,7 +60,7 @@ export const TeamPanel = ({ side, team, serve, locked, canMinus, onPoint, onMinu
         onClick={onMinus}
         disabled={!canMinus}
         aria-label={t('minus')}
-        className="absolute bottom-3 left-1/2 h-11 min-w-18 -translate-x-1/2 cursor-pointer rounded-[22px] bg-black/28 text-[19px] leading-none font-semibold text-white disabled:cursor-default disabled:opacity-35 focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a"
+        className="absolute bottom-3 left-1/2 h-11 min-w-18 -translate-x-1/2 cursor-pointer rounded-full bg-black/28 text-[19px] leading-none font-semibold text-white disabled:cursor-default disabled:opacity-35 focus-ring"
       >
         −1
       </button>

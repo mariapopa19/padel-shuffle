@@ -34,9 +34,9 @@ export const Button = ({
   <button
     type="button"
     className={[
-      'cursor-pointer rounded-[14px] px-3.5 py-1 leading-tight font-semibold phone-land:px-2.5',
+      'cursor-pointer rounded-button px-3.5 py-1 leading-tight font-semibold phone-land:px-2.5',
       'disabled:cursor-default disabled:opacity-[.45]',
-      'focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a',
+      'focus-ring',
       VARIANT_CLASSES[variant],
       SIZE_CLASSES[size],
       pulse ? 'animate-pulse-stop motion-reduce:animate-none' : '',
@@ -61,7 +61,7 @@ export const SmallButton = ({ label, onClick }: { label: string; onClick: () => 
     <button
       type="button"
       onClick={onClick}
-      className="min-h-11 cursor-pointer rounded-[10px] bg-surface-2 px-3 font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a"
+      className="min-h-11 cursor-pointer rounded-[10px] bg-surface-2 px-3 font-semibold text-ink focus-ring"
     >
       {label}
     </button>

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
-import { LineIcon } from '../ui/icons';
 import { useTranslation } from 'react-i18next';
+import { LineIcon } from '../ui/icons';
 
 export type TabKey = 'match' | 'schedule' | 'players' | 'standings' | 'rules';
 
@@ -63,7 +63,7 @@ export const TabBar = ({ current, onSelect }: { current: TabKey; onSelect: (tab:
             type="button"
             aria-current={isActive ? 'page' : undefined}
             onClick={() => onSelect(tab.key)}
-            className={`flex cursor-pointer flex-col items-center gap-0.5 px-1 pt-2 pb-2.5 text-center text-[13px] leading-[1.2] font-semibold focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-team-a phone-land:justify-center phone-land:px-0.5 phone-land:py-1 ${
+            className={`flex cursor-pointer flex-col items-center gap-0.5 px-1 pt-2 pb-2.5 text-center text-label leading-[1.2] font-semibold focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-team-a phone-land:justify-center phone-land:px-0.5 phone-land:py-1 ${
               isActive ? 'text-ink' : 'text-muted'
             }`}
           >

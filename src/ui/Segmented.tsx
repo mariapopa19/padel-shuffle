@@ -17,7 +17,7 @@ export const Segmented = <T extends string | number>({ options, value, onChange,
         aria-pressed={option.value === value}
         aria-label={option.ariaLabel}
         onClick={() => onChange(option.value)}
-        className="min-h-10.5 min-w-11 cursor-pointer rounded-[9px] px-3 font-semibold aria-pressed:bg-bg aria-pressed:shadow-[0_1px_3px_rgba(0,0,0,.2)] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a"
+        className="min-h-10.5 min-w-11 cursor-pointer rounded-[9px] px-3 font-semibold aria-pressed:bg-bg aria-pressed:shadow-[0_1px_3px_rgba(0,0,0,.2)] focus-ring"
       >
         {option.label}
       </button>
