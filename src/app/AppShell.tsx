@@ -1,18 +1,11 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Segmented } from '../ui/Segmented';
-import { BallIcon, MoonIcon, SunIcon, TabIcon, type TabKey } from '../ui/icons';
+import { BallIcon, MoonIcon, SunIcon } from '../ui/icons';
+import { TabBar, type TabKey } from './TabBar';
+import type { Lang } from '../i18n';
 
-export type Lang = 'ro' | 'en';
 export type Theme = 'light' | 'dark';
-
-const TABS: { key: TabKey; labelKey: string }[] = [
-  { key: 'match', labelKey: 'tabMatch' },
-  { key: 'schedule', labelKey: 'tabSched' },
-  { key: 'players', labelKey: 'tabPlayers' },
-  { key: 'standings', labelKey: 'tabStand' },
-  { key: 'rules', labelKey: 'tabRules' },
-];
 
 type HeaderProps = {
   lang: Lang;
@@ -56,38 +49,6 @@ export const Header = ({ lang, onLang, theme, onToggleTheme, hideWhenSideways }:
         />
       </div>
     </header>
-  );
-};
-
-/** Bottom tab bar; becomes a left rail when the phone is sideways. */
-export const TabBar = ({ current, onSelect }: { current: TabKey; onSelect: (tab: TabKey) => void }) => {
-  const { t } = useTranslation();
-  return (
-    <nav
-      className={[
-        'fixed inset-x-0 bottom-0 z-5 grid grid-cols-5 border-t border-line bg-bg pb-[env(safe-area-inset-bottom)]',
-        'phone-land:top-0 phone-land:right-auto phone-land:w-[calc(76px+env(safe-area-inset-left))] phone-land:grid-cols-1 phone-land:grid-rows-5',
-        'phone-land:border-t-0 phone-land:border-r phone-land:pb-0 phone-land:pl-[env(safe-area-inset-left)]',
-      ].join(' ')}
-    >
-      {TABS.map((tab) => {
-        const isActive = tab.key === current;
-        return (
-          <button
-            key={tab.key}
-            type="button"
-            aria-current={isActive ? 'page' : undefined}
-            onClick={() => onSelect(tab.key)}
-            className={`flex cursor-pointer flex-col items-center gap-0.5 px-1 pt-2 pb-2.5 text-center text-[13px] leading-[1.2] font-semibold focus-visible:outline-[3px] focus-visible:outline-offset-[-3px] focus-visible:outline-team-a phone-land:justify-center phone-land:px-0.5 phone-land:py-1 ${
-              isActive ? 'text-ink' : 'text-muted'
-            }`}
-          >
-            <TabIcon tab={tab.key} className={`size-6 ${isActive ? 'text-team-a' : ''}`} />
-            {t(tab.labelKey)}
-          </button>
-        );
-      })}
-    </nav>
   );
 };
 
