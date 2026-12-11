@@ -7,7 +7,6 @@
   "courtShort": "Court",
   "reshuffleS": "Reshuffle",
   "rotS": "1st server ⇄",
-  "overTime": "Over court time",
   "played": "Matches",
   "pairs": "Partner pairs",
   "fit": "Still fit",
@@ -18,20 +17,20 @@
   "points": "Points",
   "time": "Time",
   "serving": "Serve",
-  "matchN": "Match {n}",
+  "matchN": "Match {{number}}",
   "pending": "Ready to start",
   "live": "In play",
-  "done16": "{n} points played. Press Stop for the next match.",
-  "confirmStop": "Only {n} of {t} points played. Stop anyway?",
+  "done16": "{{target}} points played. Press Stop for the next match.",
+  "confirmStop": "Only {{played}} of {{target}} points played. Stop anyway?",
   "yes": "Yes, stop",
   "no": "Keep playing",
   "sitting": "Sitting out:",
   "coupleTag": "Couple's match",
-  "last": "Last match: {a} {sa}–{sb} {b} in {t}",
+  "last": "Last match: {{teamA}} {{scoreA}}–{{scoreB}} {{teamB}} in {{duration}}",
   "tapHint": "Tap a team to add a point. The first tap also starts the timer.",
   "needPlayers": "Add at least 4 players to start.",
   "goPlayers": "Go to Players",
-  "allPairs": "Every partner pair has played. New matches still avoid repeats.",
+  "allPairs": "Every partner pair has played. Next up: round 1 again, in the same order.",
   "sample": "Sample players. Replace them with yours in Players.",
   "addPt": "Add a point",
   "minus": "Remove a point",
@@ -73,14 +72,14 @@
   "copy": "Copy summary",
   "copied": "Copied. Paste it in WhatsApp.",
   "copyFail": "Copying is blocked here. Select the text below.",
-  "sumTitle": "Padel Americano, {d}",
+  "sumTitle": "Padel Americano, {{date}}",
   "ptsW": "pts",
   "mW": "matches",
   "sessionReady": "New session ready",
   "tabSched": "Schedule",
   "nowPlaying": "Now",
   "upNext": "Next",
-  "roundDone": "Full round: by here every partner pair has played. Any match after this is an extra mix that avoids repeats.",
+  "roundDone": "Full round: by here every partner pair has played. After this, round 1 is played again in the same order, couples first.",
   "replan": "Regenerate upcoming matches",
   "replanned": "Upcoming matches regenerated",
   "pairsT": "Partner pairs",
@@ -89,9 +88,18 @@
   "legNot": "not yet",
   "planned": "planned",
   "afterThis": "After this match",
-  "clockNote": "The court clock starts with match 1.",
-  "clockNow": "Start now",
-  "clockStarted": "Court clock started",
+  "clockNote": "Court time starts with match 1, or press Start when you get on court.",
+  "clockNow": "Start court time",
+  "clockNowS": "Start court",
+  "clockStarted": "Court time started",
+  "clockFrom": "Court time started at {{time}}",
+  "clockEdit": "Change",
+  "clockStop": "Stop",
+  "clockStopped": "Court time stopped",
+  "clockStoppedAt": "Court time stopped at {{time}}",
+  "clockEndedAt": "Court time ended at {{time}}",
+  "clockStartedAt": "Court time started at",
+  "courtUp": "Court time is up",
   "themeL": "Switch to light theme",
   "themeD": "Switch to dark theme",
   "schedNote": "Scores don’t change the schedule. It only changes if you reshuffle, regenerate, or edit the players.",
@@ -107,5 +115,83 @@
   "lIn": "In: bounce, then glass",
   "lOut": "Out: glass before the bounce",
   "lFenceIn": "In: bounce, then mesh",
-  "lFenceOut": "Out: into your own mesh"
+  "lFenceOut": "Out: into your own mesh",
+  "ptMenus": "Menus can change.",
+  "ptHelp": "Playtomic help: uploading a result",
+  "rules": [
+    {
+      "id": "r-court",
+      "title": "The court",
+      "items": [
+        "Padel is always played 2 against 2, on a 20 × 10 m court split by a net.",
+        "Both ends are glass walls; the sides are mostly metal mesh.",
+        "Each half has two service boxes between the net and the service line, split by the centre line."
+      ]
+    },
+    {
+      "id": "r-serve",
+      "title": "The serve",
+      "items": [
+        "Stand behind the service line, bounce the ball once and hit it underarm, at or below waist height, with one foot on the ground.",
+        "Serve diagonally into the opponents’ service box. Start from the right side, then switch sides after every point.",
+        "You get two tries. Two faults give the point to the opponents.",
+        "Lands in the box, then hits the glass: good, play on. Lands in the box, then hits the mesh: fault.",
+        "Touches the net and lands in the box: let, serve again.",
+        "The receiver must let the serve bounce. No volley on the return."
+      ]
+    },
+    {
+      "id": "r-rally",
+      "title": "Rally and walls",
+      "items": [
+        "The ball may bounce only once on your side.",
+        "After that bounce it can come off your glass or mesh and you can still return it.",
+        "You may hit the ball against your own glass to send it over the net (never your own mesh).",
+        "Your shot must bounce on the opponents’ floor before it touches their walls or mesh, or you lose the point.",
+        "Volleys are allowed, except on the return of serve.",
+        "If the ball touches you or your partner, you lose the point. Never touch the net with your body or racket."
+      ]
+    },
+    {
+      "id": "r-fence",
+      "title": "The fence (metal mesh)",
+      "items": [
+        "The mesh is part of the court. Once the ball has bounced on the floor, it can hit the mesh and the rally goes on: return it before the second bounce.",
+        "The mesh slows the ball down and it often drops almost straight down, so move in close and be ready.",
+        "Your shot must bounce on the opponents’ floor before it touches their mesh. Straight into their mesh: you lose the point.",
+        "Never play the ball into your own mesh. Your own glass is allowed, your own mesh is not: if your shot touches it, you lose the point.",
+        "On the serve, a ball that lands in the box and then touches the mesh is a fault, even if it touched the net first.",
+        "If your shot bounces in their court and then gets stuck in the mesh or goes out through a hole in it, you win the point.",
+        "You may touch the mesh or the glass with your body. Only the net is off limits."
+      ]
+    },
+    {
+      "id": "r-amer",
+      "title": "Our Americano",
+      "items": [
+        "Teams change every match and you collect points for yourself.",
+        "A match is {{target}} points in total. Every rally is one point (no 15-30-40), and the match ends at exactly {{target}}, for example 9–7.",
+        "Serve order: A1 serves {{serves}} in a row, then B1, then A2, then B2. In a 16-point match with 4 serves each, everyone serves once.",
+        "Both partners get their team’s points in the standings.",
+        "Couples play their first match together, and are not partners again until every pair has played.",
+        "With 5 or 6 players, 1 or 2 sit out each match. The app rotates them fairly.",
+        "When every partner pair has played and there is still court time, keep going: the app plays round 1 again, in the same order, so the couples play together again first."
+      ]
+    },
+    {
+      "id": "r-pt",
+      "title": "Adding a score in Playtomic",
+      "steps": [
+        "Open your profile and tap the three lines at the top right.",
+        "Go to Your Activity, then Matches, and tap the blue “Upload a score” button.",
+        "Fill in the sport (padel), the players (doubles), date and time, location, and whether it was casual or competitive.",
+        "Create the match, then add the score."
+      ],
+      "items": [
+        "Only matches from the last 30 days can be added.",
+        "A competitive match needs all 4 players to have a Playtomic level and to accept the result. Otherwise it is saved as casual.",
+        "Catch: Playtomic checks scores as tennis sets (7 games at most), so an Americano score like 9–7 counts as an invalid set, and every match of the evening would need its own upload. Sharing the summary from Standings is usually simpler."
+      ]
+    }
+  ]
 }
