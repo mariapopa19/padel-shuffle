@@ -1,8 +1,8 @@
 import { useTranslation } from 'react-i18next';
 import { BallIcon } from '../../ui/icons';
-import { Label } from '../../ui/basics';
 import { formatDuration, useNow } from '../../shared/time';
 import type { ServeView } from './types';
+import { Label } from '../../ui/Text';
 
 /** Count-up timer for the current match. Only this component re-renders every 500 ms. */
 export const MatchTimer = ({ startedAt }: { startedAt: number | null }) => {

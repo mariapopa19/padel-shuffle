@@ -1,6 +1,7 @@
 import { formatDuration, useNow } from '../../shared/time';
+import { SmallButton } from '../../ui/Button';
+import { Label } from '../../ui/Text';
 import type { CourtView } from './types';
-import { Label, LinkButton } from '../../ui/basics';
 import { useTranslation } from 'react-i18next';
 
 const useCourtTimeLeft = (court: CourtView) => {
@@ -48,7 +49,7 @@ export const CourtClockNote = ({ view, onStart }: { view: CourtView; onStart: ()
   return (
     <p className="-mt-1 mb-2.5 flex flex-wrap items-center justify-between gap-2 text-sm text-muted phone-land:hidden">
       <span>{t('clockNote')}</span>
-      <LinkButton label={t('clockNow')} onClick={onStart} />
+      <SmallButton label={t('clockNow')} onClick={onStart} />
     </p>
   );
 };

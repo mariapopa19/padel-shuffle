@@ -54,3 +54,16 @@ export const Button = ({
     )}
   </button>
 );
+
+/** Small grey button: "Edit", "Start now", "Save". */
+export const SmallButton = ({ label, onClick }: { label: string; onClick: () => void }) => {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="min-h-11 cursor-pointer rounded-[10px] bg-surface-2 px-3 font-semibold text-ink focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-team-a"
+    >
+      {label}
+    </button>
+  );
+};
