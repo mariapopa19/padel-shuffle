@@ -84,7 +84,7 @@ export const MatchScreen = ({ match, court, actions, showSampleNote }: Props) =>
       {match.next && (
         <Note className="mt-2 mb-0 phone-land:hidden">
           {t('afterThis')}: <span className="font-semibold text-team-a">{match.next.teamA}</span>
-          <span className="mx-1.5 text-sm text-muted">vs</span>
+          <span className="mx-1.5 text-sm text-muted">{t('vs')}</span>
           <span className="font-semibold text-team-b">{match.next.teamB}</span>
         </Note>
       )}
