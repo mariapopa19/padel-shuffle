@@ -79,6 +79,9 @@
 /* Narrow phones (e.g. iPhone SE): use as `small-phone:gap-1` */
 @custom-variant small-phone (@media (width < 440px));
 
+/* Portrait phones and narrower: use as `phone:grid-cols-…` */
+@custom-variant phone (@media (width <= 540px));
+
 /* ── 6. Base styles ─────────────────────────────────────────────────── */
 @layer base {
   *,

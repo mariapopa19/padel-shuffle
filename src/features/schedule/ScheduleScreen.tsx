@@ -27,6 +27,12 @@ const PAIR_CHIP_CLASSES: Record<PairChip['state'], string> = {
   none: 'border-dashed border-line text-muted',
 };
 
+const LEGEND = [
+  { dot: 'bg-ink', label: 'legPlayed' },
+  { dot: 'border-2 border-ink', label: 'legPlanned' },
+  { dot: 'border-2 border-dashed border-muted', label: 'legNot' },
+] as const;
+
 export const ScheduleScreen = ({ items, fullRoundAt, pairs, pairsPlayed, onRegenerate }: Props) => {
   const { t } = useTranslation();
   return (
@@ -83,18 +89,12 @@ export const ScheduleScreen = ({ items, fullRoundAt, pairs, pairsPlayed, onRegen
       <Card>
         <CardTitle subtitle={`${pairsPlayed}/${pairs.length}`}>{t('pairsT')}</CardTitle>
         <p className="m-0 flex flex-wrap gap-x-3.5 gap-y-1.5 text-label text-muted">
-          <span>
-            <i className="mr-1.25 inline-block size-3.5 rounded-full bg-ink align-[-2px]" />
-            {t('legPlayed')}
-          </span>
-          <span>
-            <i className="mr-1.25 inline-block size-3.5 rounded-full border-2 border-ink align-[-2px]" />
-            {t('legPlanned')}
-          </span>
-          <span>
-            <i className="mr-1.25 inline-block size-3.5 rounded-full border-2 border-dashed border-muted align-[-2px]" />
-            {t('legNot')}
-          </span>
+          {LEGEND.map(({ dot, label }) => (
+            <span key={label}>
+              <i aria-hidden className={`mr-1.25 inline-block size-3.5 rounded-full align-[-2px] ${dot}`} />
+              {t(label)}
+            </span>
+          ))}
         </p>
         <div className="mt-2.5 flex flex-wrap gap-1.5">
           {pairs.map((pair) => (
