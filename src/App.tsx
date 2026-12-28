@@ -6,6 +6,10 @@ import type { Lang } from './i18n';
 import { Toast } from './ui/Toast';
 import { MatchScreen } from './features/match/MatchScreen';
 import type { CourtView, MatchActions, MatchView } from './features/match/types';
+import { ScheduleScreen } from './features/schedule/ScheduleScreen';
+import type { PlayerRowData, SettingsData } from './features/players/types';
+import type { ScheduleItem } from './features/schedule/types';
+import { PlayerScreen } from './features/players/PlayersScreen';
 
 const playerName = (id: string, name: string) => ({ id, name });
 const sampleSettings = { courtMinutes: 60, targetPoints: 16, servesInARow: 4 };
@@ -23,6 +27,35 @@ const App = () => {
   const [status, setStatus] = useState<'pending' | 'live'>(urlParams.get('a') ? 'live' : 'pending');
   const [confirmStop, setConfirmStop] = useState(urlParams.get('confirm') === '1');
   const [toastMessage, setToastMessage] = useState('');
+  const [players, setPlayers] = useState<PlayerRowData[]>([
+    { id: 'p1', name: 'Ana', gender: 'F', partnerId: 'p2' },
+    { id: 'p2', name: 'Mihai', gender: 'M', partnerId: 'p1' },
+    { id: 'p3', name: 'Ioana', gender: 'F', partnerId: 'p4' },
+    { id: 'p4', name: 'Radu', gender: 'M', partnerId: 'p3' },
+    { id: 'p5', name: 'Elena', gender: 'F', partnerId: null },
+    { id: 'p6', name: 'Andrei', gender: 'M', partnerId: null },
+  ]);
+  const [settings, setSettings] = useState<SettingsData>({
+    courtMinutes: 60,
+    targetPoints: 16,
+    servesInARow: 4,
+    avoidMenVsWomen: false,
+  });
+  const [confirmNew, setConfirmNew] = useState(false);
+
+  const scheduleItems: ScheduleItem[] = [
+    {
+      id: 'm1',
+      kind: 'done',
+      teamA: 'Ana & Mihai',
+      teamB: 'Ioana & Radu',
+      scoreA: 16,
+      scoreB: 12,
+      sittingOut: ['Elena', 'Andrei'],
+    },
+    { id: 'm2', kind: 'live', teamA: 'Elena & Mihai', teamB: 'Andrei & Ioana', sittingOut: ['Ana', 'Radu'] },
+    { id: 'm3', kind: 'pending', teamA: 'Ana & Radu', teamB: 'Elena & Andrei', sittingOut: ['Mihai', 'Ioana'] },
+  ];
 
   const totalPoints = scoreA + scoreB;
   const servesInARow = sampleSettings.servesInARow;
@@ -97,6 +130,49 @@ const App = () => {
       toast={<Toast message={toastMessage} visible={toastMessage !== ''} />}
     >
       {tab === 'match' && <MatchScreen match={match} court={court} actions={actions} showSampleNote />}
+      {tab === 'schedule' && (
+        <ScheduleScreen
+          items={scheduleItems}
+          fullRoundAt={null}
+          pairs={[
+            { key: 'a', label: 'Ana & Mihai', state: 'played', times: 1 },
+            { key: 'b', label: 'Ana & Ioana', state: 'planned', times: 0 },
+            { key: 'c', label: 'Ana & Radu', state: 'none', times: 0 },
+          ]}
+          pairsPlayed={1}
+          onRegenerate={() => setToastMessage('Replanned')}
+        />
+      )}
+      {tab === 'players' && (
+        <PlayerScreen
+          players={players}
+          settings={settings}
+          confirmingNew={confirmNew}
+          showSampleNote
+          onAdd={() =>
+            setPlayers((list) => [...list, { id: `p${Date.now()}`, name: '', gender: 'F', partnerId: null }])
+          }
+          rowHandlers={(id) => ({
+            onRename: (name) =>
+              setPlayers((currentList) =>
+                currentList.map((player) => (player.id === id ? { ...player, name } : player)),
+              ),
+            onGender: (gender) =>
+              setPlayers((currentList) =>
+                currentList.map((player) => (player.id === id ? { ...player, gender } : player)),
+              ),
+            onCouple: (partnerId) =>
+              setPlayers((currentList) =>
+                currentList.map((player) => (player.id === id ? { ...player, partnerId } : player)),
+              ),
+            onRemove: () => setPlayers((currentList) => currentList.filter((player) => player.id !== id)),
+          })}
+          onSettings={setSettings}
+          onNew={() => setConfirmNew(true)}
+          onConfirmNew={() => setConfirmNew(false)}
+          onCancelNew={() => setConfirmNew(false)}
+        />
+      )}
     </AppShell>
   );
 };

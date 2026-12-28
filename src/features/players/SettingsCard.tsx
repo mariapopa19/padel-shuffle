@@ -1,8 +1,8 @@
-import { useTranslation } from "react-i18next";
-import { Card, CardTitle } from "../../ui/Card";
-import { Segmented } from "../../ui/Segmented";
-import { Stepper } from "../../ui/Stepper";
-import { SERVES_IN_A_ROW, TARGET_POINTS, type SettingsData } from "./types";
+import { useTranslation } from 'react-i18next';
+import { Card, CardTitle } from '../../ui/Card';
+import { Segmented } from '../../ui/Segmented';
+import { Stepper } from '../../ui/Stepper';
+import { SERVES_IN_A_ROW, TARGET_POINTS, type SettingsData } from './types';
 
 const COURT_STEP = 5;
 const MIN_COURT_MINUTES = 10;
