@@ -10,6 +10,8 @@ import { ScheduleScreen } from './features/schedule/ScheduleScreen';
 import type { PlayerRowData, SettingsData } from './features/players/types';
 import type { ScheduleItem } from './features/schedule/types';
 import { PlayerScreen } from './features/players/PlayersScreen';
+import type { HistoryItem, SortBy, StandingRow } from './features/standings/types';
+import { StandingsScreen } from './features/standings/StandingsScreen';
 
 const playerName = (id: string, name: string) => ({ id, name });
 const sampleSettings = { courtMinutes: 60, targetPoints: 16, servesInARow: 4 };
@@ -42,6 +44,10 @@ const App = () => {
     avoidMenVsWomen: false,
   });
   const [confirmNew, setConfirmNew] = useState(false);
+  const [sortBy, setSortBy] = useState<SortBy>('pts');
+  const [history, setHistory] = useState<HistoryItem[]>([
+    { id: 'm1', teamA: 'Ana & Mihai', teamB: 'Ioana & Radu', scoreA: 16, scoreB: 12, duration: '14:32' },
+  ]);
 
   const scheduleItems: ScheduleItem[] = [
     {
@@ -81,6 +87,15 @@ const App = () => {
     allPairsPlayed: false,
   };
 
+  const standingRows: StandingRow[] = [
+    { id: 'p1', name: 'Ana', matches: 1, pointsFor: 16, pointsAgainst: 12, avg: 16 },
+    { id: 'p2', name: 'Mihai', matches: 1, pointsFor: 16, pointsAgainst: 12, avg: 16 },
+    { id: 'p3', name: 'Ioana', matches: 1, pointsFor: 12, pointsAgainst: 16, avg: 12 },
+    { id: 'p4', name: 'Radu', matches: 1, pointsFor: 12, pointsAgainst: 16, avg: 12 },
+    { id: 'p5', name: 'Elena', matches: 0, pointsFor: 0, pointsAgainst: 0, avg: 0 },
+    { id: 'p6', name: 'Andrei', matches: 0, pointsFor: 0, pointsAgainst: 0, avg: 0 },
+  ];
+
   const court: CourtView = {
     courtStartedAt: status === 'live' ? sampleStartedAt : null,
     courtStoppedAt: null,
@@ -106,6 +121,8 @@ const App = () => {
     onStopCourtClock: () => setToastMessage('Court time stopped'),
     onChangeCourtStart: () => setToastMessage('Court start time changed'),
   };
+
+  const sortedRows = [...standingRows].sort((a, b) => (sortBy === 'pts' ? b.pointsFor - a.pointsFor : b.avg - a.avg));
 
   useEffect(() => {
     void i18n.changeLanguage(lang);
@@ -171,6 +188,19 @@ const App = () => {
           onNew={() => setConfirmNew(true)}
           onConfirmNew={() => setConfirmNew(false)}
           onCancelNew={() => setConfirmNew(false)}
+        />
+      )}
+      {tab === 'standings' && (
+        <StandingsScreen
+          rows={sortedRows}
+          sortBy={sortBy}
+          history={history}
+          summary="Ana 16 · Mihai 16 · Ioana 12 · Radu 12"
+          onSort={setSortBy}
+          onSaveScore={(matchId, scoreA, scoreB) =>
+            setHistory((list) => list.map((item) => (item.id === matchId ? { ...item, scoreA, scoreB } : item)))
+          }
+          onToast={setToastMessage}
         />
       )}
     </AppShell>
