@@ -52,6 +52,8 @@
   --color-ball: #d6ec2f; /* optic yellow */
   --color-on-ball: #12161d; /* text on yellow */
   --color-bad: #c8371e; /* stop / over time */
+  --color-team-a-soft: color-mix(in srgb, var(--color-team-a) 50%, var(--bg)); /* serve bar, 2nd server of team A */
+  --color-team-b-soft: color-mix(in srgb, var(--color-team-b) 50%, var(--bg)); /* serve bar, 2nd server of team B */
 
   --font-display: 'Barlow Condensed', sans-serif; /* scores, headings, numbers */
   --font-body: Barlow, system-ui, sans-serif; /* everything else */
