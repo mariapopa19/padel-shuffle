@@ -141,3 +141,9 @@
     outline-offset: 2px;
   }
 }
+
+/* Text in the rules diagrams. SVG sizes are drawing units, so it scales with the figure. */
+@utility figure-text {
+  font-size: 17px;
+  font-weight: 600;
+}
