@@ -12,7 +12,12 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "e2e": "playwright test",
+    "simulate": "tsx scripts/simulate.ts"
+  },
+  "engines": {
+    "node": ">=22"
   },
   "dependencies": {
     "@fontsource/barlow": "^5.3.1",
