@@ -14,3 +14,5 @@ export type RuleSet = {
   id: RuleSetId;
   sections: RuleSection[];
 };
+
+export type FigureProps = { target: number; serves: number };

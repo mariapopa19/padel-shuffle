@@ -12,7 +12,12 @@ import {
   MESH_WIDTH,
 } from './geometry';
 
-export const CourtBase = ({ originX, originY }: { originX: number; originY: number }) => {
+type Props = { originX: number; originY: number };
+
+// The glass ends stick out past the corners, so they are taller than the court.
+const END_GLASS_HEIGHT = COURT_HEIGHT + 2 * WALL_THICKNESS;
+
+export const CourtBase = ({ originX, originY }: Props) => {
   const meshId = useId();
   return (
     <g transform={`translate(${originX} ${originY})`}>
@@ -28,13 +33,13 @@ export const CourtBase = ({ originX, originY }: { originX: number; originY: numb
           d={`M${SERVICE_LINE_FROM_END} ${0}V${COURT_HEIGHT}M${FAR_SERVICE_LINE} ${0}V${COURT_HEIGHT}M${SERVICE_LINE_FROM_END} ${CENTER_Y}H${FAR_SERVICE_LINE}`}
         />
       </g>
-      <rect className="fill-glass" x={-WALL_THICKNESS} y={-WALL_THICKNESS} width={WALL_THICKNESS} height={MESH_WIDTH} />
+      <rect className="fill-glass" x={-WALL_THICKNESS} y={-WALL_THICKNESS} width={WALL_THICKNESS} height={END_GLASS_HEIGHT} />
       <rect
         className="fill-glass"
         x={COURT_WIDTH}
         y={-WALL_THICKNESS}
         width={WALL_THICKNESS}
-        height={COURT_HEIGHT + 2 * WALL_THICKNESS}
+        height={END_GLASS_HEIGHT}
       />
       {[-WALL_THICKNESS, COURT_HEIGHT].map((wallY) => (
         <g key={wallY}>
