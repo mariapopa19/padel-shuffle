@@ -8,12 +8,23 @@ describe('serveRanges', () => {
 
   it('gives the first two servers a second block at 24 points', () => {
     const [a1, b1] = serveRanges(24, 4);
-    expect(a1).toEqual([[1, 4], [17, 20]]);
-    expect(b1).toEqual([[5, 8], [21, 24]]);
+    expect(a1).toEqual([
+      [1, 4],
+      [17, 20],
+    ]);
+    expect(b1).toEqual([
+      [5, 8],
+      [21, 24],
+    ]);
   });
 
   it('does not merge single serves that are not next to each other', () => {
-    expect(serveRanges(16, 1)[0]).toEqual([[1, 1], [5, 5], [9, 9], [13, 13]]);
+    expect(serveRanges(16, 1)[0]).toEqual([
+      [1, 1],
+      [5, 5],
+      [9, 9],
+      [13, 13],
+    ]);
   });
 
   it('covers every point exactly once', () => {

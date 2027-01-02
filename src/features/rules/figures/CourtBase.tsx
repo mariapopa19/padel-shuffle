@@ -33,7 +33,13 @@ export const CourtBase = ({ originX, originY }: Props) => {
           d={`M${SERVICE_LINE_FROM_END} ${0}V${COURT_HEIGHT}M${FAR_SERVICE_LINE} ${0}V${COURT_HEIGHT}M${SERVICE_LINE_FROM_END} ${CENTER_Y}H${FAR_SERVICE_LINE}`}
         />
       </g>
-      <rect className="fill-glass" x={-WALL_THICKNESS} y={-WALL_THICKNESS} width={WALL_THICKNESS} height={END_GLASS_HEIGHT} />
+      <rect
+        className="fill-glass"
+        x={-WALL_THICKNESS}
+        y={-WALL_THICKNESS}
+        width={WALL_THICKNESS}
+        height={END_GLASS_HEIGHT}
+      />
       <rect
         className="fill-glass"
         x={COURT_WIDTH}

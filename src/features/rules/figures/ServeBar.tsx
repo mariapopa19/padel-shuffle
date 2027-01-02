@@ -1,5 +1,5 @@
-import type { FigureProps } from "../types";
-import { serveRanges, serveSlot, type ServeRange } from "./serveRanges";
+import type { FigureProps } from '../types';
+import { serveRanges, serveSlot, type ServeRange } from './serveRanges';
 
 const SLOTS = [
   { label: 'A1', color: 'bg-team-a' },
