@@ -5,7 +5,7 @@ import { Card, CardTitle } from '../../ui/Card';
 import { Note } from '../../ui/Text';
 
 const PLAYTOMIC_HELP_URL =
-  '<https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic>';
+  'https://playerhelp.playtomic.com/hc/en-gb/articles/19831532392081-How-to-upload-results-from-matches-played-outside-Playtomic';
 
 type Props = { section: RuleSectionData; target: number; serves: number };
 

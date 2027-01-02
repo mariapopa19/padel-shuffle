@@ -12,7 +12,7 @@ import type { ScheduleItem } from './features/schedule/types';
 import { PlayerScreen } from './features/players/PlayersScreen';
 import type { HistoryItem, SortBy, StandingRow } from './features/standings/types';
 import { StandingsScreen } from './features/standings/StandingsScreen';
-import { CourtFigure } from './features/rules/figures/CourtFigure';
+import { RulesScreen } from './features/rules/RulesScreen';
 
 const playerName = (id: string, name: string) => ({ id, name });
 const sampleSettings = { courtMinutes: 60, targetPoints: 16, servesInARow: 4 };
@@ -204,7 +204,7 @@ const App = () => {
           onToast={setToastMessage}
         />
       )}
-      {tab === 'rules' && <CourtFigure />}
+      {tab === 'rules' && <RulesScreen target={settings.targetPoints} serves={settings.servesInARow} />}
     </AppShell>
   );
 };

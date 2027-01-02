@@ -10,7 +10,7 @@ type Props = { target: number; serves: number };
 const jumpTo = (sectionId: string) =>
   document.getElementById(`rule-${sectionId}`)?.scrollIntoView({ behavior: 'smooth' });
 
-export const RuleScreen = ({ target, serves }: Props) => {
+export const RulesScreen = ({ target, serves }: Props) => {
   const { t } = useTranslation();
   const [ruleSetId, setRuleSetId] = useState<RuleSetId>(ruleSets[0].id);
 
